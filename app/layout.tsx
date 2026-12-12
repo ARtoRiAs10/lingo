@@ -13,15 +13,38 @@ import { resolveLocale } from "@/lib/i18n";
 import "./globals.css";
 
 const notoSans = Noto_Sans({ subsets: ["latin"], variable: "--font-noto-sans", display: "swap" });
-const displayFont = Sora({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: ["600","700","800"] });
+const displayFont = Sora({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+  weight: ["600", "700", "800"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: { default: "Lingo — Learn languages", template: "%s · Lingo" },
-  description: "Interactive platform for language learning with lessons, quizzes, and progress tracking.",
-  keywords: ["language learning","spanish","hindi","japanese","duolingo alternative"],
-  openGraph: { title: "Lingo", description: "Learn languages with bite-size lessons.", images: ["/mascot.svg"], type: "website" },
-  twitter: { card: "summary_large_image", title: "Lingo", description: "Learn languages with bite-size lessons." },
+  description:
+    "Interactive platform for language learning with lessons, quizzes, and progress tracking.",
+  keywords: ["language learning", "spanish", "hindi", "japanese", "duolingo alternative"],
+  openGraph: {
+    title: "Lingo",
+    description: "Learn languages with bite-size lessons.",
+    images: ["/mascot.svg"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Lingo",
+    description: "Learn languages with bite-size lessons.",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
@@ -33,17 +56,26 @@ export default function RootLayout({
   const dir = (locale as string) === "ur" ? "rtl" : "ltr";
   return (
     <ClerkProvider>
-    <html lang={locale} dir={dir}>
-      <body className={`${notoSans.variable} ${displayFont.variable} font-sans antialiased`}>
-        <ThemeProvider><MotionProvider><Toaster richColors closeButton/>
-        <AnalyticsInit />
-        <ExitModal />
-        <HeartsModal />
-        <PracticeModal />
-        {children}</MotionProvider></ThemeProvider>
-        <script dangerouslySetInnerHTML={{ __html: "if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}" }} />
-      </body>
-    </html>
+      <html lang={locale} dir={dir}>
+        <body className={`${notoSans.variable} ${displayFont.variable} font-sans antialiased`}>
+          <ThemeProvider>
+            <MotionProvider>
+              <Toaster richColors closeButton />
+              <AnalyticsInit />
+              <ExitModal />
+              <HeartsModal />
+              <PracticeModal />
+              {children}
+            </MotionProvider>
+          </ThemeProvider>
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}",
+            }}
+          />
+        </body>
+      </html>
     </ClerkProvider>
   );
 }
