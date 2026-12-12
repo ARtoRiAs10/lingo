@@ -31,7 +31,6 @@ const LearnPage = async () => {
 
   if (!userProgress || !userProgress.activeCourse) {
     redirect("/courses");
-    // console.log()
   }
 
   if (!courseProgress) {
@@ -47,11 +46,8 @@ const LearnPage = async () => {
       {needsPayment && (<div role="alert" className="mb-4 w-full rounded-xl border-2 border-rose-300 bg-rose-50 p-4 text-rose-700">Payment issue: your Pro subscription is {subStatus}. Please update your payment method in <a className="underline" href="/billing">Billing</a> to keep unlimited hearts.</div>)}
       <StickyWrapper>
         <UserProgress 
-          // activeCourse={{title: "Spanish", imgSrc: "es.svg"}}
           activeCourse={userProgress.activeCourse}
-          // hearts= {5}
           hearts={userProgress.hearts}
-          // points={100}
           points = {userProgress.points}
           hasActiveSubscription={isPro}
         />

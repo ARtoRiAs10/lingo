@@ -3,6 +3,7 @@ import Script from "next/script";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 type RazorpayResponse = { razorpay_payment_id: string; razorpay_order_id?: string; razorpay_subscription_id?: string; razorpay_signature: string };
 type RazorpayInstance = { open: () => void };
 type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
@@ -29,9 +30,11 @@ export function RazorpayCheckoutButton({ mode, planKey, itemKey, label, disabled
         prefills: {},
         handler: async (response: RazorpayResponse) => {
           await postVerify(response);
+          track("payment_success", { mode, planKey: planKey ?? null, itemKey: itemKey ?? null });
           toast.success("Payment received. Pro activates as soon as Razorpay confirms via webhook.");
         },
       });
+      track("checkout_started", { mode, planKey: planKey ?? null, itemKey: itemKey ?? null });
       rzp.open();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Checkout failed"); }
     finally { setBusy(false); }

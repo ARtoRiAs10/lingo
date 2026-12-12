@@ -67,7 +67,7 @@ export const userProgress = pgTable("user_progress", {
   referralCode: text("referral_code").unique(), proUntil: timestamp("pro_until"), avatarSrc: text("avatar_src"),
 }, (t)=>[index("user_progress_points_idx").on(t.points), index("user_progress_active_course_idx").on(t.activeCourseId), index("user_progress_weekly_xp_idx").on(t.weeklyXp)]);
 
-/** Razorpay-backed subscription (replaces legacy Stripe table). */
+/** Razorpay-backed subscription. */
 export const subscriptions = pgTable("subscriptions", {
   id: serial("id").primaryKey(), userId: text("user_id").notNull(),
   razorpaySubscriptionId: text("razorpay_subscription_id").notNull().unique(),

@@ -7,6 +7,7 @@ import { isHandledEvent, mapRazorpayEvent } from "@/lib/razorpay-events";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { MAX_HEARTS } from "@/constants";
+import { sendPaymentFailedEmail, sendPaymentReceiptEmail } from "@/lib/email";
 
 /** Razorpay webhook — source of truth for entitlements.
  *  Raw-body HMAC verification, idempotent via webhook_events, returns 200
@@ -38,6 +39,8 @@ export async function POST(req: NextRequest) {
       } else if (action.kind === "recordPayment" && action.paymentId) {
         await db.insert(payments).values({ userId: action.userId ?? "unknown", razorpayPaymentId: action.paymentId, razorpayOrderId: action.orderId, amount: action.amountPaise, currency: action.currency, status: action.status, method: action.method, type: action.subscriptionId ? "subscription" : "order", planKey: action.planKey, itemKey: action.itemKey })
           .onConflictDoUpdate({ target: payments.razorpayPaymentId, set: { status: action.status, method: action.method } });
+        if (action.status === "captured") { void sendPaymentReceiptEmail(action.email ?? undefined, action.amountPaise); }
+        if (action.status === "failed") { void sendPaymentFailedEmail(action.email ?? undefined); }
         if (action.status === "captured") {
           await db.insert(invoices).values({ userId: action.userId ?? "unknown", razorpayPaymentId: action.paymentId, amount: action.amountPaise, currency: action.currency, status: "issued" }).onConflictDoNothing();
         }

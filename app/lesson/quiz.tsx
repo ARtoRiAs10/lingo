@@ -134,6 +134,7 @@ export const Quiz = ({
               return;
             }
 
+            if (response?.unlocked?.length) toast.success(`Achievement unlocked: ${response.unlocked.join(", ")}`);
             void correctControls.play();
             setStatus("correct");
             setPercentage((prev) => prev + 100 / challenges.length);

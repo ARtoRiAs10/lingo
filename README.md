@@ -1,167 +1,64 @@
-# 🦜 Lingo — Language Learning App
+# Lingo
 
-A **Duolingo-inspired** language learning platform built with **Next.js 14**, **TypeScript**, **Drizzle ORM**, and **Clerk**. Lingo gamifies the process of learning new languages with hearts, XP, streaks, leaderboards, and an in-app shop — keeping learners motivated every step of the way.
+Duolingo-style language learning: Next.js 14 (App Router) · TypeScript (strict)
+· Drizzle ORM + Neon Postgres · Clerk auth · Tailwind/shadcn-ui · Zustand
+· Razorpay payments (INR) · next-intl UI localisation.
 
-🌐 **Live Demo:** [lingo-blond.vercel.app](https://lingo-blond.vercel.app)
-
----
-
-## ✨ Features
-
-- 🎓 **Gamified Lessons** — Interactive exercises with multiple question types
-- ❤️ **Hearts System** — Lose hearts for wrong answers, restore them in the shop
-- ⚡ **XP & Progression** — Earn XP to level up and unlock new content
-- 🔥 **Streaks** — Daily streak tracking to build consistent learning habits
-- 🏆 **Leaderboard** — Compete with other learners on a global XP leaderboard
-- 🛒 **In-App Shop** — Spend gems to restore hearts or regain streak freezes
-- 🌍 **Multiple Languages** — Support for several language courses
-- 🔐 **Authentication** — Secure sign-in via Clerk with Google/GitHub OAuth
-- 💾 **Persistent Progress** — All progress saved to PostgreSQL via Drizzle ORM
-- 📱 **Responsive Design** — Fully optimized for mobile and desktop
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 14 (App Router) |
-| Language | TypeScript |
-| Authentication | Clerk |
-| ORM | Drizzle ORM |
-| Database | PostgreSQL (NeonDB) |
-| State Management | Zustand |
-| Styling | Tailwind CSS + shadcn/ui |
-| Deployment | Vercel |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- PostgreSQL database (e.g., [NeonDB](https://neon.tech) — free tier)
-- [Clerk](https://clerk.com) account
-- npm / yarn / pnpm
-
-### Installation
-
+## Setup
 ```bash
-# 1. Clone the repository
-git clone https://github.com/ARtoRiAs10/lingo.git
-cd lingo
-
-# 2. Install dependencies
 npm install
+cp .env.example .env.local   # fill values — NEVER commit .env (see AUDIT.md §2)
+npm run db:migrate           # Drizzle migrations (drizzle/)
+npm run db:seed -- --lang=es # seed one course, or omit --lang for all 27
+npm run dev                  # http://localhost:3000
+```
+Payments: see **docs/PAYMENTS.md** (Razorpay test keys, `npm run razorpay:setup`,
+webhook registration). Content review: **docs/CONTENT_REVIEW.md**.
+
+## Environment variables
+See `.env.example` — Clerk keys, `DATABASE_URL`, `NEXT_PUBLIC_APP_URL`,
+`CLERK_ADMIN_IDS`, Razorpay keys + plan IDs + webhook secret, and optional
+Upstash/Sentry/Resend/PostHog/`CRON_SECRET`. Validation: `lib/env.ts` (zod).
+
+## Scripts
+| Script | Purpose |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js app |
+| `npm run lint` · `typecheck` · `test` | quality gates (Vitest) |
+| `npm run db:generate` · `db:migrate` | Drizzle migrations |
+| `npm run db:seed -- --lang=ja` | idempotent per-language seeder |
+| `npm run content:generate` | draft `content/<code>/course.json` for human review |
+| `npm run content:validate` | CI content validator (script/options/depth) |
+| `npm run content:audio` | Google TTS audio generation (speechSynthesis fallback) |
+| `npm run razorpay:setup` | create Razorpay Pro plans, print plan IDs |
+| Playwright e2e | `npx playwright test` (config in `playwright.config.ts`) |
+
+## Architecture
+```
+Browser ──► Next.js (App Router)
+  ├─ (marketing) /  /privacy /terms /refund-policy
+  ├─ (main) /learn /courses /lesson/[id] /shop /quests /leaderboard
+  │         /billing /onboarding /practice /friends /account
+  ├─ /share/[userId] (+ OG image)        /admin (server-gated react-admin)
+  ├─ Server actions (zod + rate-limited): progress, hearts, streak, friends…
+  ├─ API: /api/razorpay/{subscription,order,verify,webhook,refund}
+  │       /api/cron/{daily,weekly} (CRON_SECRET) · /api/account/export
+  └─ lib/: env · logger(pino) · rate-limit · entitlements · progression(SM-2/streak/leagues)
+           razorpay signature/events · email(Resend) · analytics(PostHog) · i18n
+DB: Neon Postgres via Drizzle (migrations in drizzle/) — courses→units→lessons→
+challenges→options; user_progress; subscriptions/payments/invoices/webhook_events.
 ```
 
-### Environment Variables
+## Adding a language
+1. Add the language to `scripts/generate-content.ts` (meta + word list aligned
+   to `CONCEPTS`), run `npm run content:generate -- --lang=<code>`.
+2. Native-speaker review of `content/<code>/course.json` (set
+   `reviewStatus:"reviewed"`, `isPublished:true`) — see docs/CONTENT_REVIEW.md.
+3. `npm run content:validate && npm run db:seed -- --lang=<code>`.
+4. Optionally add UI strings in `messages/<locale>.json` + font coverage.
 
-Create a `.env` file in the root (note: the repo already has `.env` — replace values):
-
-```env
-# Clerk Authentication
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_your_key
-CLERK_SECRET_KEY=sk_test_your_key
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/learn
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/learn
-
-# Database
-DATABASE_URL=postgresql://user:password@host:5432/lingo
-
-# Razorpay (see docs/PAYMENTS.md)
-RAZORPAY_KEY_ID=rzp_test_xxx
-NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_xxx
-RAZORPAY_KEY_SECRET=xxx
-RAZORPAY_WEBHOOK_SECRET=xxx
-
-# App
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-### Database Setup
-
-```bash
-# Push schema to your database
-npx drizzle-kit push
-
-# Seed the database with initial course data
-npm run db:seed
-```
-
-### Run the Development Server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to start learning!
-
----
-
-## 📁 Project Structure
-
-```
-lingo/
-├── action/              # Next.js server actions
-│   ├── challenge-progress.ts
-│   ├── user-progress.ts
-│   └── user-subscription.ts
-├── app/                 # Next.js App Router
-│   ├── (main)/          # Main app layout
-│   │   ├── learn/       # Active lesson page
-│   │   ├── leaderboard/ # Leaderboard page
-│   │   ├── quests/      # Quests & milestones
-│   │   └── shop/        # Hearts & gems shop
-│   ├── (marketing)/     # Landing page
-│   ├── admin/           # Admin panel (course builder)
-│   ├── api/             # API routes (Razorpay webhooks)
-│   └── lesson/          # Lesson quiz interface
-├── components/          # Reusable UI components
-│   ├── modals/          # Hearts, Practice, Exit modals
-│   └── ui/              # shadcn/ui components
-├── config/              # App-level config
-├── db/                  # Drizzle schema & DB client
-│   └── schema.ts        # Full database schema
-├── lib/                 # Utility functions & helpers
-├── scripts/             # DB seed scripts
-│   └── seed.ts          # Course & lesson seeder
-├── store/               # Zustand global state
-├── constants.ts         # App-wide constants
-├── drizzle.config.ts    # Drizzle ORM config
-└── middleware.ts        # Clerk auth middleware
-```
-
----
-
-## 🗃️ Database Schema
-
-The app uses the following core tables via Drizzle ORM:
-
-- `courses` — Available languages (Spanish, French, etc.)
-- `units` — Grouped sets of lessons per course
-- `lessons` — Individual lessons inside a unit
-- `challenges` — Questions inside a lesson (SELECT, ASSIST types)
-- `challengeOptions` — Answer choices per challenge
-- `challengeProgress` — Tracks which challenges a user has completed
-- `userProgress` — Hearts, XP, active course per user
-- `subscriptions` — Razorpay subscription status
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your branch: `git checkout -b feature/new-feature`
-3. Commit changes: `git commit -m 'feat: add new feature'`
-4. Push: `git push origin feature/new-feature`
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is open source. See the repository for license details.
+## Quality / security
+CI (`.github/workflows/ci.yml`): lint → typecheck → Vitest → content
+validation → build → audit. Husky + lint-staged + Prettier locally.
+Security posture & history: **AUDIT.md** (incl. OWASP re-check §14).
+Payments: **docs/PAYMENTS.md**. Changelog: **CHANGELOG.md**.

@@ -4,7 +4,7 @@ export const HANDLED_EVENTS = ["payment.captured","payment.failed","order.paid",
 export type RazorpayEventType = (typeof HANDLED_EVENTS)[number];
 export type WebhookAction =
   | { kind: "upsertSubscription"; subscriptionId: string; status: string; planKey: string | null; userId: string | null; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean }
-  | { kind: "recordPayment"; paymentId: string; orderId: string | null; subscriptionId: string | null; amountPaise: number; currency: string; status: string; method: string | null; userId: string | null; planKey: string | null; itemKey: string | null }
+  | { kind: "recordPayment"; paymentId: string; orderId: string | null; subscriptionId: string | null; amountPaise: number; currency: string; status: string; method: string | null; email: string | null; userId: string | null; planKey: string | null; itemKey: string | null }
   | { kind: "grantOrderItem"; userId: string | null; itemKey: string | null; paymentId: string; orderId: string | null; amountPaise: number }
   | { kind: "markRefunded"; paymentId: string | null; amountPaise: number }
   | { kind: "ignore" };
@@ -28,7 +28,7 @@ export function mapRazorpayEvent(eventType: string, payload: unknown): WebhookAc
     return { kind:"grantOrderItem", userId, itemKey, paymentId: str(payment.id) ?? "", orderId: str(order.id) ?? str(payment.order_id), amountPaise: num(order.amount ?? payment.amount) };
   }
   if (eventType === "payment.captured" || eventType === "payment.failed") {
-    return { kind:"recordPayment", paymentId: str(payment.id) ?? "", orderId: str(payment.order_id), subscriptionId: str(payment.subscription_id), amountPaise: num(payment.amount), currency: str(payment.currency) ?? "INR", status: eventType==="payment.captured" ? "captured" : "failed", method: str(payment.method), userId, planKey, itemKey };
+    return { kind:"recordPayment", paymentId: str(payment.id) ?? "", orderId: str(payment.order_id), subscriptionId: str(payment.subscription_id), amountPaise: num(payment.amount), currency: str(payment.currency) ?? "INR", status: eventType==="payment.captured" ? "captured" : "failed", method: str(payment.method), email: str(payment.email), userId, planKey, itemKey };
   }
   if (eventType === "refund.processed") {
     return { kind:"markRefunded", paymentId: str(refund.payment_id) ?? str(payment.id), amountPaise: num(refund.amount ?? payment.amount) };

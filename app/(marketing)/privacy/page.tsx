@@ -1,0 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Privacy Policy" };
+export default function Page() { return (<main className="mx-auto max-w-2xl p-6 prose"><h1 className="text-3xl font-bold mb-4">Privacy Policy</h1><p>We collect account data (via Clerk), learning progress, and payment metadata (via Razorpay — never full card data). We use it to run lessons, streaks, leagues and billing, and to send transactional email (receipts, streak reminders) via Resend. Analytics (PostHog) is used in aggregate with no card/payment secrets. You can export your data (Account page) or delete your account at any time; deletion removes your app data and Clerk user and cancels any Razorpay subscription. Contact: privacy@example.com.</p></main>); }

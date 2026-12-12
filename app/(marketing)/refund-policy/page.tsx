@@ -1,0 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Refund Policy" };
+export default function Page() { return (<main className="mx-auto max-w-2xl p-6 prose"><h1 className="text-3xl font-bold mb-4">Refund Policy</h1><p>Pro subscription payments may be refunded to the original payment method via Razorpay to the extent required by law and Razorpay policy; cancel-at-period-end stops future charges without refunding the current period. One-time shop items (hearts refill, streak freeze, gems) are consumed digital goods and are generally non-refundable once credited, except where credited in error. Contact support with your payment id for review.</p></main>); }

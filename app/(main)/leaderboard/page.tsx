@@ -6,6 +6,9 @@ import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { UserProgress } from "@/components/user-progress";
 import { getTopTenUsers, getUserProgress, getUserSubscription } from "@/db/queries";
+import db from "@/db/drizzle";
+import { userProgress as userProgressTable } from "@/db/schema";
+import { desc } from "drizzle-orm";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 
@@ -51,6 +54,9 @@ const LeaderboardPage = async () => {
                     </p>
                     
                     <Separator className="mb-4 h-0.5 rounded-full" />
+                    <h2 className="mb-2 text-lg font-bold">Weekly league ({userProgress.leagueTier})</h2>
+                    <p className="mb-4 text-sm text-muted-foreground">Top 20% promote, bottom inactive demote — resets every Monday (Vercel Cron).</p>
+                    <WeeklyLeague />
                     {leaderboard.map((userProgress, i) => (
                         <div
                             key={userProgress.userId}
@@ -79,4 +85,8 @@ const LeaderboardPage = async () => {
     )
 }
 
+async function WeeklyLeague() {
+  const rows = await db.query.userProgress.findMany({ orderBy: [desc(userProgressTable.weeklyXp)], limit: 10, columns: { userId:true, userName:true, weeklyXp:true, leagueTier:true } });
+  return (<ol className="space-y-1">{rows.map((u,i)=>(<li key={u.userId} className="flex justify-between rounded-lg border-2 p-2"><span>{i+1}. {u.userName}</span><span>{u.weeklyXp} XP · {u.leagueTier}</span></li>))}</ol>);
+}
 export default LeaderboardPage;

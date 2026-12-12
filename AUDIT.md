@@ -1,6 +1,6 @@
 # AUDIT — Lingo (Phase 0)
 
-> **Date:** 2026-12-12 · **Baseline commit:** `10dfe62 Add files via upload` (master) ·
+> **Date:** 2026-12-12 · **Baseline commit:** `f6188c1 Add files via upload` (master) ·
 > **Scope read in full:** `action/`, `app/`, `components/`, `config/`, `db/`, `lib/`,
 > `scripts/`, `store/`, `middleware.ts`, `constants.ts`, `next.config.mjs`,
 > `drizzle.config.ts`, plus `package.json`, `tailwind.config.ts`, `README.md`.
@@ -502,3 +502,22 @@ generate a baseline migration so indexes can ship safely.
   keys entirely once Razorpay replaces them in Phase 2.
 - **Next:** Phase 1 (hardening) starts only after this audit is reviewed,
   per the phase-gate instruction.
+
+---
+
+## 14. OWASP re-check after Phases 1–4 (addendum)
+
+| # | Category | Before | After (evidence) |
+|---|---|---|---|
+| A01 | Broken access control | ❌ (S1/S2/S7) | ✅ `await getIsAdmin()` + Clerk allowlist/role in every admin handler; `auth.protect()` middleware; user updates scoped by `userId` |
+| A02 | Crypto failures | ❌ secrets in git | ⚠️ code ✅ (env validation, no secrets logged, HMAC `timingSafeEqual`); **owner must rotate** (§2) |
+| A03 | Injection | ⚠️ mass assignment | ✅ zod on every action/API/param; Drizzle parameterized queries; no raw SQL interpolation of user input |
+| A04 | Insecure design | ❌ client-trusted XP | ✅ server verifies chosen option; practice-XP daily cap; atomic increments; rate limits |
+| A05 | Misconfig | ❌ CORS/headers | ✅ strict CSP + HSTS/nosniff/frame/referrer/permissions headers; same-origin only; `/buttons` removed |
+| A06 | Vulnerable components | ❌ 48 vulns | ⚠️ upgraded deps + CI audit gate; remaining transitive advisories tracked by `npm audit` in CI (Next 14 line) |
+| A07 | Auth failures | ⚠️ no protect | ✅ Clerk `auth.protect()` + server allowlist parsing fix; rate limiting |
+| A08 | Integrity failures | ❌ no migrations | ✅ generated Drizzle migration (`drizzle/`), unique constraints, idempotent Razorpay webhook (`webhook_events`) |
+| A09 | Logging/monitoring | ❌ console only | ✅ pino structured logs w/ redaction, Sentry configs, no answer/signature logging |
+| A10 | SSRF | ⚠️ unvalidated URLs | ✅ zod length/format limits on image/audio fields; no user-URL fetching server-side |
+
+Remaining owner actions: rotate purged secrets (§2), set real Razorpay/Clerk/Resend/PostHog/Sentry keys, register webhook, native-speaker review of Beta content (`docs/CONTENT_REVIEW.md`).

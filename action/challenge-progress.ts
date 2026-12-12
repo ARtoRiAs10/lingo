@@ -10,7 +10,7 @@ import { MAX_HEARTS } from "@/constants";
 import { parseActionInput, positiveInt } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hasActiveSubscription } from "@/lib/entitlements";
-import { dayKeyInTimezone, previousDayKey, nextStreak, sm2, XP_PER_CHALLENGE } from "@/lib/progression";
+import { dayKeyInTimezone, previousDayKey, nextStreak, sm2, XP_PER_CHALLENGE, unlockedAchievements } from "@/lib/progression";
 
 const inputSchema = z.object({ challengeId: positiveInt, challengeOptionId: positiveInt.optional() });
 
@@ -39,21 +39,24 @@ export const upsertChallengeProgress = async (challengeIdInput: unknown, challen
   const awardXp = isPractice ? (practicedToday ? 0 : XP_PER_CHALLENGE) : XP_PER_CHALLENGE;
   const tz = current.timezone || "UTC";
   const today = dayKeyInTimezone(new Date(), tz);
-  const streak = nextStreak(current.streak, current.lastStudyDate, today, previousDayKey(today)).streak;
+  let streak = nextStreak(current.streak, current.lastStudyDate, today, previousDayKey(today)).streak;
+  let freezesUsed = 0;
+  // Streak freeze: one missed day is covered automatically if the user owns a freeze.
+  if (current.lastStudyDate && current.lastStudyDate !== today && current.lastStudyDate !== previousDayKey(today) && current.streak > 0 && current.streakFreezes > 0) { streak = current.streak + 1; freezesUsed = 1; }
   // Atomic increments (single-statement, race-safe) instead of stale read-modify-write.
   if (isPractice) {
     await db.update(challengeProgress).set({ completed: true }).where(eq(challengeProgress.id, existing.id));
     await db.update(userProgress).set({
       hearts: sql`LEAST(${MAX_HEARTS}, ${userProgress.hearts} + 1)`,
       points: sql`${userProgress.points} + ${awardXp}`, weeklyXp: sql`${userProgress.weeklyXp} + ${awardXp}`,
-      streak, lastStudyDate: today, heartsUpdatedAt: new Date(),
+      streak, lastStudyDate: today, heartsUpdatedAt: new Date(), streakFreezes: sql`${userProgress.streakFreezes} - ${freezesUsed}`,
     }).where(eq(userProgress.userId, userId));
   } else {
     await db.insert(challengeProgress).values({ challengeId, userId, completed: true })
       .onConflictDoNothing({ target: [challengeProgress.userId, challengeProgress.challengeId] });
     await db.update(userProgress).set({
       points: sql`${userProgress.points} + ${awardXp}`, weeklyXp: sql`${userProgress.weeklyXp} + ${awardXp}`,
-      streak, lastStudyDate: today,
+      streak, lastStudyDate: today, streakFreezes: sql`${userProgress.streakFreezes} - ${freezesUsed}`,
     }).where(eq(userProgress.userId, userId));
   }
   // SM-2 spaced-repetition bookkeeping for missed/practised challenges.
@@ -64,6 +67,12 @@ export const upsertChallengeProgress = async (challengeIdInput: unknown, challen
   const dueAt = new Date(Date.now() + next.dueInDays * 86_400_000);
   await db.insert(srsProgress).values({ userId, challengeId, easeFactor: next.ease, intervalDays: next.interval, repetitions: next.repetitions, dueAt })
     .onConflictDoUpdate({ target:[srsProgress.userId,srsProgress.challengeId], set:{ easeFactor: next.ease, intervalDays: next.interval, repetitions: next.repetitions, dueAt, updatedAt: new Date() } });
+  const { userAchievements } = await import("@/db/schema");
+  const newly: string[] = [];
+  for (const key of unlockedAchievements(current.points + awardXp, streak)) {
+    const rows = await db.insert(userAchievements).values({ userId, achievementKey: key }).onConflictDoNothing().returning({ id: userAchievements.id });
+    if (rows.length) newly.push(key);
+  }
   revalidatePath("/learn"); revalidatePath("/lesson"); revalidatePath("/quests"); revalidatePath("/leaderboard"); revalidatePath(`/lesson/${challenge.lessonId}`);
-  return { ok: true as const, awardXp };
+  return { ok: true as const, awardXp, unlocked: newly };
 };

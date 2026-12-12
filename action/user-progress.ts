@@ -12,6 +12,7 @@ import { parseActionInput, positiveInt } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { regeneratedHearts, dayKeyInTimezone, previousDayKey, nextStreak } from "@/lib/progression";
 import { hasActiveSubscription } from "@/lib/entitlements";
+import { sendWelcomeEmail } from "@/lib/email";
 
 async function rateGuard(userId: string, action: string) {
   const r = await checkRateLimit(`action:${action}:${userId}`, 60, 60_000);
@@ -36,6 +37,7 @@ export const upsertUserProgress = async (courseIdInput: unknown) => {
     await db.update(userProgress).set(values).where(eq(userProgress.userId, userId));
   } else {
     await db.insert(userProgress).values({ userId, ...values, referralCode: userId.slice(-8) });
+    void sendWelcomeEmail(user.primaryEmailAddress?.emailAddress, user.firstName ?? undefined);
   }
   revalidatePath("/courses"); revalidatePath("/learn");
   redirect("/learn");
@@ -53,8 +55,10 @@ export const reduceHearts = async (challengeIdInput: unknown) => {
   const existing = await db.query.challengeProgress.findFirst({ where: and(eq(challengeProgress.userId,userId), eq(challengeProgress.challengeId,challengeId)) });
   if (existing) return { error: "practice" };
   if (await hasActiveSubscription(userId)) return { error: "subscription" };
-  const hearts = effectiveHearts(current); // type: current.heartsUpdatedAt exists on schema
+  const hearts = effectiveHearts(current);
   if (hearts === 0) return { error: "hearts" };
+  // persist regenerated hearts before decrementing (1 heart / 4h for free users)
+  if (hearts > current.hearts) await db.update(userProgress).set({ hearts, heartsUpdatedAt: new Date() }).where(eq(userProgress.userId, userId));
   // Atomic conditional decrement: only succeeds while hearts remain (no read-modify-write race).
   await db.update(userProgress)
     .set({ hearts: sql`${userProgress.hearts} - 1`, heartsUpdatedAt: new Date() })
