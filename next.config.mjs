@@ -7,8 +7,10 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.clerk.accounts.dev https://api.razorpay.com https://checkout.razorpay.com https://*.posthog.com https://*.ingest.sentry.io",
+  "connect-src 'self' https://*.clerk.accounts.dev https://clerk-telemetry.com https://*.clerk.com https://api.razorpay.com https://checkout.razorpay.com https://*.posthog.com https://*.ingest.sentry.io",
   "frame-src 'self' https://checkout.razorpay.com https://*.clerk.accounts.dev https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
   "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 /** @type {import('next').NextConfig} */
