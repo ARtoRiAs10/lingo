@@ -5,6 +5,7 @@ Pro Monthly ₹499 (49900 paise), Pro Yearly ₹2,999 (299900 paise), recurring 
 One-time shop items via Orders API: hearts refill (₹49), streak freeze (₹99), gems 100 (₹99) / 500 (₹399).
 
 ## Setup (manual, owner)
+
 1. Razorpay Dashboard → Settings → API Keys: create **test** keys (`rzp_test_…`).
    Put them in `.env` as `RAZORPAY_KEY_ID`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
    Live keys only at launch; test vs live is entirely determined by which key pair you configure.
@@ -23,6 +24,7 @@ One-time shop items via Orders API: hearts refill (₹49), streak freeze (₹99)
    pages — Razorpay verifies these during application review.
 
 ## Flows
+
 - Subscription: `POST /api/razorpay/subscription {planKey}` (auth) creates a Razorpay
   Subscription with `notes:{userId, planKey}`. Client opens Checkout (`checkout.js`
   via `next/script`, UPI/cards/netbanking/wallets). Success → `POST /api/razorpay/verify`.
@@ -48,11 +50,38 @@ One-time shop items via Orders API: hearts refill (₹49), streak freeze (₹99)
 - Dunning: halted/pending subscriptions render a banner on `/learn` and `/billing`.
 
 ## Test mode
+
 Use Razorpay test instruments from the official docs: test card
 `4111 1111 1111 1111` (any future expiry/CVV), UPI `success@razorpay` for success
 and `failure@razorpay` for failure flows. Verify with the Razorpay Dashboard's
 test-mode payments list and keep `RAZORPAY_WEBHOOK_SECRET` unique per environment.
 
 ## Rules
+
 Never log secrets, signatures, or card data (logger redacts them). All amounts
 are integer paise. Signature/webhook unit tests: `tests/razorpay.test.ts`.
+
+## Rotating Razorpay keys — update EVERYWHERE the env vars exist
+
+Razorpay was added after the Phase 0 audit, so its keys were never in the
+committed `.env` (only placeholders in `.env.example`) — there is nothing to
+scrub from git history for Razorpay. Rotation is still risk-free hygiene and
+works like this:
+
+1. Razorpay Dashboard → create/regenerate the key pair (or the webhook secret).
+2. Update **every environment that holds the vars** — Vercel
+   (Project → Settings → Environment Variables, for Production _and_ Preview
+   if you use preview deploys), local `.env.local`, and any other host:
+   - `RAZORPAY_KEY_SECRET` — server-side signature verification + SDK (keep the
+     pair together: if the Key ID changes, `RAZORPAY_KEY_ID` and
+     `NEXT_PUBLIC_RAZORPAY_KEY_ID` must change with it — they are the same pair).
+   - `RAZORPAY_WEBHOOK_SECRET` — update the webhook's secret in the Razorpay
+     Dashboard to the **same** new value at the same time (order matters:
+     update the dashboard first, then the env, during a low-traffic window to
+     avoid a brief signature-mismatch gap).
+   - `RAZORPAY_PLAN_PRO_*_ID` do **not** change on secret rotation (plans belong
+     to the account/mode; test-mode and live-mode plan IDs differ from each other).
+3. **Redeploy on Vercel** — env changes (especially `NEXT_PUBLIC_*`, which Next.js
+   inlines at build time) do not affect already-running deployments.
+4. Verify: place a test payment, confirm `/api/razorpay/verify` passes and the
+   webhook lands (200 + `webhook_events` row).
