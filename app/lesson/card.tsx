@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback } from "react";
+import { m } from "framer-motion";
+import { MOTION } from "@/lib/motion/tokens";
 
 import Image from "next/image";
 import { useAudio, useKey } from "react-use";
@@ -45,7 +47,9 @@ export const Card = ({
   useKey(shortcut, handleClick, {}, [handleClick]);
 
   return (
-    <div
+    <m.div
+      whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={MOTION.spring.snappy}
+      animate={selected && status === "wrong" ? { x: [0,-10,10,-8,8,0], scale: 1 } : selected && status === "correct" ? { scale: [1, 1.06, 1] } : { scale: 1, x: 0 }}
       role="button"
       tabIndex={disabled ? -1 : 0}
       aria-pressed={selected}
@@ -103,6 +107,6 @@ export const Card = ({
           {shortcut}
         </div>
       </div>
-    </div>
+    </m.div>
   );
 };

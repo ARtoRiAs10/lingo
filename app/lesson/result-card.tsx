@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { InfinityIcon } from "lucide-react";
+import { AnimatedNumber } from "@/lib/motion/components";
 import Image from "next/image";
 
 type Props = {
@@ -15,16 +16,16 @@ export const ResultCard = ({ value, variant }: Props) => {
         <div
             className={cn(
                 "w-full rounded-2xl border-2",
-                variant === "points" && "border-orange-400 bg-orange-400",
-                variant === "hearts" && "border-rose-500 bg-rose-200"
+                variant === "points" && "border-xp bg-xp",
+                variant === "hearts" && "border-heart bg-heart/20"
             )}
         >
 
             <div
                 className={cn(
                     "rounded-t-xl p-1.5 text-center text-xs font-bold uppercase text-white",
-                    variant === "points" && "bg-orange-400",
-                    variant === "hearts" && "bg-rose-500"
+                    variant === "points" && "bg-xp",
+                    variant === "hearts" && "bg-heart"
                 )}
             >
 
@@ -35,8 +36,8 @@ export const ResultCard = ({ value, variant }: Props) => {
             <div
                 className={cn(
                     "flex items-center justify-center rounded-2xl bg-white p-6 text-lg font-bold",
-                    variant === "points" && "text-orange-400",
-                    variant === "hearts" && "text-rose-500"
+                    variant === "points" && "text-xp",
+                    variant === "hearts" && "text-heart"
                 )}
             > 
 
@@ -49,9 +50,9 @@ export const ResultCard = ({ value, variant }: Props) => {
             />
 
             {value === Infinity ? (
-                <InfinityIcon className="h-6 w-6 stroke-[3]" />
+                <InfinityIcon className="h-6 w-6 stroke-[3]" aria-label="Unlimited" />
             ): (
-                value
+                <AnimatedNumber value={value} />
             )}
 
             </div>

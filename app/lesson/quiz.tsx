@@ -1,11 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { Mic, Volume2, Flame, Trophy } from "lucide-react";
+import { FloatingReward } from "@/lib/motion/components";
+import { dirX } from "@/lib/motion/variants";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button as UiButton } from "@/components/ui/button";
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import Confetti from "react-confetti";
-import { useAudio, useMount, useWindowSize } from "react-use";
+import { useAudio, useMount } from "react-use";
 import { toast } from "sonner";
 
 import { upsertChallengeProgress } from "@/action/challenge-progress";
@@ -51,7 +56,13 @@ export const Quiz = ({
     src: "/finish.mp3",
     autoPlay: true,
   });
-  const { width, height } = useWindowSize();
+  const reduceMotion = useReducedMotion();
+  const startedAt = useRef(Date.now());
+  const [combo, setCombo] = useState(0);
+  const [stats, setStats] = useState({ correct: 0, wrong: 0 });
+  const [xpFloat, setXpFloat] = useState(0);
+  const [unlockedModal, setUnlockedModal] = useState<string[]>([]);
+  const [speaking, setSpeaking] = useState(false);
 
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -88,7 +99,7 @@ export const Quiz = ({
     if (activeIndex + 1 >= challenges.length) track("lesson_completed", { lessonId, challenges: challenges.length });
     setActiveIndex((current) => current + 1);
   };
-  const speakText = (text: string) => { try { const u = new SpeechSynthesisUtterance(text); window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* speechSynthesis unsupported */ } };
+  const speakText = (text: string) => { try { const u = new SpeechSynthesisUtterance(text); u.onstart = ()=>setSpeaking(true); u.onend = ()=>setSpeaking(false); u.onerror = ()=>setSpeaking(false); window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* speechSynthesis unsupported */ } };
   const startSpeaking = () => {
     const w = window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void } };
     const Ctor = w.webkitSpeechRecognition;
@@ -134,7 +145,8 @@ export const Quiz = ({
               return;
             }
 
-            if (response?.unlocked?.length) toast.success(`Achievement unlocked: ${response.unlocked.join(", ")}`);
+            setCombo((c)=>c+1); setStats((s)=>({ ...s, correct: s.correct+1 })); setXpFloat(Date.now());
+            if (response?.unlocked?.length) setUnlockedModal(response.unlocked);
             void correctControls.play();
             setStatus("correct");
             setPercentage((prev) => prev + 100 / challenges.length);
@@ -156,6 +168,7 @@ export const Quiz = ({
             }
 
             void incorrectControls.play();
+            setCombo(0); setStats((s)=>({ ...s, wrong: s.wrong+1 }));
             setStatus("wrong");
 
             if (!response?.error) setHearts((prev) => Math.max(prev - 1, 0));
@@ -170,13 +183,7 @@ export const Quiz = ({
     return (
       <>
         {finishAudio}
-        <Confetti
-          recycle={false}
-          numberOfPieces={500}
-          tweenDuration={10_000}
-          width={width}
-          height={height}
-        />
+        <ConfettiEffect enabled={!reduceMotion} />
         <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center gap-y-4 text-center lg:gap-y-8">
           <Image
             src="/finish.svg"
@@ -198,6 +205,7 @@ export const Quiz = ({
             Great job! <br /> You&apos;ve completed the lesson.
           </h1>
 
+          <p className="text-sm text-muted-foreground" role="status">Accuracy {stats.correct+stats.wrong ? Math.round((stats.correct/(stats.correct+stats.wrong))*100) : 100}% · Time {Math.max(1, Math.round((Date.now()-startedAt.current)/1000))}s</p>
           <div className="flex w-full items-center gap-x-4">
             <ResultCard variant="points" value={challenges.length * 10} />
             <ResultCard
@@ -225,11 +233,7 @@ export const Quiz = ({
     <>
       {incorrectAudio}
       {correctAudio}
-      <Header
-        hearts={hearts}
-        percentage={percentage}
-        hasActiveSubscription={!!userSubscription?.isActive}
-      />
+      <Header hearts={hearts} percentage={percentage} hasActiveSubscription={!!userSubscription?.isActive} combo={combo} />
 
       <div className="flex-1">
         <div className="flex h-full items-center justify-center">
@@ -238,12 +242,15 @@ export const Quiz = ({
               {title}
             </h1>
 
-            <div>
+            <div className="relative">
+              {xpFloat > 0 && <FloatingReward text="+10 XP" rewardKey={String(xpFloat)} />}
+              <AnimatePresence mode="wait" initial={false}>
+              <m.div key={`${challenge.id}-${activeIndex}`} initial={{ opacity: 0, x: dirX(32) }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dirX(-32) }} transition={{ duration: 0.25 }}>
               {challenge.type === "ASSIST" && (
                 <QuestionBubble question={challenge.question} />
               )}
-              {challenge.type === "LISTEN" && (<div className="mb-4"><button type="button" className="rounded-xl border-2 px-4 py-2 font-bold" onClick={()=>{ const c = options.find(o=>o.correct); if (c) speakText(c.text); }} aria-label="Play the word you need to pick">🔊 Listen</button></div>)}
-              {challenge.type === "SPEAK" && (<div className="mb-4"><button type="button" className="rounded-xl border-2 px-4 py-2 font-bold" onClick={startSpeaking} aria-label="Speak the answer">🎤 Speak (Web Speech API)</button></div>)}
+              {challenge.type === "LISTEN" && (<div className="mb-4"><button type="button" className="rounded-xl border-2 px-4 py-2 font-bold" onClick={()=>{ const c = options.find(o=>o.correct); if (c) speakText(c.text); }} aria-label="Play the word you need to pick"><Volume2 className="mr-2 inline h-5 w-5" aria-hidden />Listen</button>{speaking && (<span className="ml-3 inline-flex items-end gap-1" aria-hidden>{[0,1,2,3].map(i=>(<span key={i} className="w-1.5 animate-pulse rounded bg-brand" style={{ height: 8 + i*5, animationDelay: `${i*120}ms` }} />))}</span>)}</div>)}
+              {challenge.type === "SPEAK" && (<div className="mb-4"><button type="button" className="rounded-xl border-2 px-4 py-2 font-bold" onClick={startSpeaking} aria-label="Speak the answer"><Mic className="mr-2 inline h-5 w-5" aria-hidden />Speak (Web Speech API)</button></div>)}
               {challenge.type === "TYPE" && (<form className="mb-4 flex gap-2" onSubmit={(e)=>{ e.preventDefault(); const input = new FormData(e.currentTarget).get("typed"); const c = options.find(o=>o.correct); const norm = (s: unknown)=>String(s??"").trim().toLowerCase(); if (c && (norm(input)===norm(c.text) || norm(input)===norm(c.romanization))) setSelectedOption(c.id); else if (options[0]) setSelectedOption(options[0].id); }}><label className="sr-only" htmlFor="type-answer">Type the answer</label><input id="type-answer" name="typed" aria-label="Type the answer" className="w-full rounded-xl border-2 px-3 py-2" placeholder="Type the word" /><button type="submit" className="rounded-xl border-2 px-3 font-bold">Set answer</button></form>)}
               <Challenge
                 options={options}
@@ -255,16 +262,29 @@ export const Quiz = ({
               />
               {status !== "none" && challenge.explanation && (<p role="status" className="mt-4 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">{challenge.explanation}</p>)}
               <div className="mt-3"><ReportMistake challengeId={challenge.id} /></div>
+              </m.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>
       </div>
 
-      <Footer
-        disabled={pending || !selectedOption}
-        status={status}
-        onCheck={onContinue}
-      />
+      <Footer disabled={pending || !selectedOption} status={status} onCheck={onContinue} />
+      <Dialog open={unlockedModal.length > 0} onOpenChange={(o)=>{ if(!o) setUnlockedModal([]); }}>
+        <DialogContent className="text-center">
+          <DialogHeader><DialogTitle className="flex items-center justify-center gap-2"><Trophy className="text-warning" aria-hidden /> Achievement unlocked</DialogTitle><DialogDescription>{unlockedModal.join(", ")}</DialogDescription></DialogHeader>
+          <m.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 300, damping: 16 }} className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-warning/20"><Flame className="h-10 w-10 text-warning" aria-hidden /></m.div>
+          <UiButton onClick={()=>setUnlockedModal([])}>Continue</UiButton>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
+function ConfettiEffect({ enabled }: { enabled: boolean }) {
+  const fired = useRef(false);
+  if (enabled && !fired.current) {
+    fired.current = true;
+    void import("canvas-confetti").then((m)=>{ const fire = m.default; fire({ particleCount: 120, spread: 75, origin: { y: 0.6 } }); }).catch(()=>undefined);
+  }
+  return null;
+}
