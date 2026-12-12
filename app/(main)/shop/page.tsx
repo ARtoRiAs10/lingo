@@ -27,8 +27,7 @@ const ShopPage = async () => {
                     activeCourse={userProgress.activeCourse}
                     hearts={userProgress.hearts}
                     points={userProgress.points}
-                    hasActiveSubscription={isPro}
-                />
+                    hasActiveSubscription={isPro} streak={userProgress.streak} gems={userProgress.gems} />
 
                 <Quests points={userProgress.points} />
             </StickyWrapper>

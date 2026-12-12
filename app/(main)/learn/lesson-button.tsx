@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Check, Crown, Star } from "lucide-react";
 import Link from "next/link";
+import { m } from "framer-motion";
 
 import { CircularProgressbarWithChildren } from "react-circular-progressbar";
 
@@ -42,6 +43,7 @@ export const LessonButton = ({
     const isCompleted = !current && !locked;
 
     const Icon = isCompleted ? Check : isLast ? Crown : Star;
+    const CheckDraw = () => (<svg viewBox="0 0 24 24" className="h-10 w-10 fill-none stroke-[4]" aria-hidden><m.path d="M4 12.5 L9.5 18 L20 6.5" stroke="currentColor" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} /></svg>);
     
     const href = isCompleted ? `/lesson/${id}` : "/lesson";
     return (
@@ -50,8 +52,10 @@ export const LessonButton = ({
             aria-disabled={locked}
             style={{ pointerEvents: locked ? "none" : "auto"}}
         >
-            <div
+            <m.div
                 className="relative"
+                initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: Math.min(index * 0.06, 0.5), type: "spring", stiffness: 320, damping: 20 }}
+                whileTap={locked ? { x: [0, -6, 6, -4, 0] } : { scale: 0.95 }}
                 style={{
                     right: `${rightPosition}px`,
                     marginTop: isFirst && !isCompleted ? 60 : 24,
@@ -66,6 +70,7 @@ export const LessonButton = ({
                                 aria-hidden
                             />
                         </div>
+                        <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-brand/25" />
                         <CircularProgressbarWithChildren
                             value={Number.isNaN(percentage) ? 0 : percentage}
                             styles={{
@@ -83,15 +88,7 @@ export const LessonButton = ({
                                 variant={locked ? "locked": "secondary"}
                                 className="h-[70px] w-[70px] border-b-8"
                             >
-                                <Icon
-                                className={cn(
-                                    "h-10 w-10",
-                                    locked
-                                    ? "fill-neutral-400 stroke-neutral-400 text-neutral-400"
-                                    : "fill-primary-foreground text-primary-foreground",
-                                    isCompleted && "fill-none stroke-[4]"
-                                )}
-                                />
+                                isCompleted ? <CheckDraw /> : <Icon className="h-10 w-10 fill-primary-foreground stroke-primary-foreground" />
                             </Button>
 
                         </CircularProgressbarWithChildren>
@@ -114,7 +111,7 @@ export const LessonButton = ({
 
                     </Button>
                 )}
-            </div>
+            </m.div>
 
         </Link>
     )

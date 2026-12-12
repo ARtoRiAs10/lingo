@@ -62,6 +62,7 @@ export const Quiz = ({
   const [stats, setStats] = useState({ correct: 0, wrong: 0 });
   const [xpFloat, setXpFloat] = useState(0);
   const [unlockedModal, setUnlockedModal] = useState<string[]>([]);
+  const [streakModal, setStreakModal] = useState(0);
   const [speaking, setSpeaking] = useState(false);
 
   const router = useRouter();
@@ -147,6 +148,7 @@ export const Quiz = ({
 
             setCombo((c)=>c+1); setStats((s)=>({ ...s, correct: s.correct+1 })); setXpFloat(Date.now());
             if (response?.unlocked?.length) setUnlockedModal(response.unlocked);
+            if (response?.streakChanged) setStreakModal(response.streak ?? 1);
             void correctControls.play();
             setStatus("correct");
             setPercentage((prev) => prev + 100 / challenges.length);
@@ -270,6 +272,11 @@ export const Quiz = ({
       </div>
 
       <Footer disabled={pending || !selectedOption} status={status} onCheck={onContinue} />
+      <Dialog open={streakModal > 0} onOpenChange={(o)=>{ if(!o) setStreakModal(0); }}>
+        <DialogContent className="text-center"><DialogHeader><DialogTitle>Streak day {streakModal}!</DialogTitle><DialogDescription>Keep the flame alive — come back tomorrow.</DialogDescription></DialogHeader>
+        <m.div initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 15 }} className="mx-auto"><Flame className="h-20 w-20 text-streak fill-streak" aria-hidden /></m.div>
+        <UiButton onClick={()=>setStreakModal(0)}>Keep going</UiButton></DialogContent>
+      </Dialog>
       <Dialog open={unlockedModal.length > 0} onOpenChange={(o)=>{ if(!o) setUnlockedModal([]); }}>
         <DialogContent className="text-center">
           <DialogHeader><DialogTitle className="flex items-center justify-center gap-2"><Trophy className="text-warning" aria-hidden /> Achievement unlocked</DialogTitle><DialogDescription>{unlockedModal.join(", ")}</DialogDescription></DialogHeader>

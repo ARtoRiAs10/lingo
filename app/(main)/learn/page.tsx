@@ -6,6 +6,7 @@ import { UserProgress } from "@/components/user-progress";
 import { getCourseProgress, getLessonPercentage, getUnits, getUserProgress, getUserSubscription } from "@/db/queries";
 import { redirect } from "next/navigation";
 import { Header } from "./header";
+import { StreakWeek } from "@/components/streak-week";
 import { Unit } from "./unit";
 
 const LearnPage = async () => {
@@ -49,11 +50,11 @@ const LearnPage = async () => {
           activeCourse={userProgress.activeCourse}
           hearts={userProgress.hearts}
           points = {userProgress.points}
-          hasActiveSubscription={isPro}
-        />
+          hasActiveSubscription={isPro} streak={userProgress.streak} gems={userProgress.gems} />
 
         {!isPro && <Promo />}
         <Quests points={userProgress.points} />
+        <div className="mt-4"><StreakWeek streak={userProgress.streak} lastStudyDate={userProgress.lastStudyDate} timezone={userProgress.timezone} /></div>
       </StickyWrapper>
 
       <FeedWrapper>

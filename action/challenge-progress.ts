@@ -39,7 +39,8 @@ export const upsertChallengeProgress = async (challengeIdInput: unknown, challen
   const awardXp = isPractice ? (practicedToday ? 0 : XP_PER_CHALLENGE) : XP_PER_CHALLENGE;
   const tz = current.timezone || "UTC";
   const today = dayKeyInTimezone(new Date(), tz);
-  let streak = nextStreak(current.streak, current.lastStudyDate, today, previousDayKey(today)).streak;
+  const streakResult = nextStreak(current.streak, current.lastStudyDate, today, previousDayKey(today));
+  let streak = streakResult.streak;
   let freezesUsed = 0;
   // Streak freeze: one missed day is covered automatically if the user owns a freeze.
   if (current.lastStudyDate && current.lastStudyDate !== today && current.lastStudyDate !== previousDayKey(today) && current.streak > 0 && current.streakFreezes > 0) { streak = current.streak + 1; freezesUsed = 1; }
@@ -74,5 +75,5 @@ export const upsertChallengeProgress = async (challengeIdInput: unknown, challen
     if (rows.length) newly.push(key);
   }
   revalidatePath("/learn"); revalidatePath("/lesson"); revalidatePath("/quests"); revalidatePath("/leaderboard"); revalidatePath(`/lesson/${challenge.lessonId}`);
-  return { ok: true as const, awardXp, unlocked: newly };
+  return { ok: true as const, awardXp, unlocked: newly, streakChanged: streakResult.changed && streak > current.streak, streak };
 };

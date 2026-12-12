@@ -2,13 +2,14 @@ import { FeedWrapper } from "@/components/feed-wrapper";
 import { Promo } from "@/components/promo";
 import { Quests } from "@/components/quests";
 import { StickyWrapper } from "@/components/sticky-wrapper";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { UserProgress } from "@/components/user-progress";
 import { getTopTenUsers, getUserProgress, getUserSubscription } from "@/db/queries";
 import db from "@/db/drizzle";
 import { userProgress as userProgressTable } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { LeaderboardRows } from "@/components/leaderboard-rows";
+import { auth } from "@clerk/nextjs/server";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 
@@ -34,8 +35,7 @@ const LeaderboardPage = async () => {
                     activeCourse={userProgress.activeCourse}
                     hearts={userProgress.hearts}
                     points={userProgress.points}
-                    hasActiveSubscription={isPro}
-                />
+                    hasActiveSubscription={isPro} streak={userProgress.streak} gems={userProgress.gems} />
                 {!isPro && <Promo />}
                 <Quests points={userProgress.points} />
             </StickyWrapper>
@@ -57,27 +57,8 @@ const LeaderboardPage = async () => {
                     <h2 className="mb-2 text-lg font-bold">Weekly league ({userProgress.leagueTier})</h2>
                     <p className="mb-4 text-sm text-muted-foreground">Top 20% promote, bottom inactive demote — resets every Monday (Vercel Cron).</p>
                     <WeeklyLeague />
-                    {leaderboard.map((userProgress, i) => (
-                        <div
-                            key={userProgress.userId}
-                            className="flex w-full items-center rounded-xl p-2 px-4 hover:bg-gray-200/50"
-                        >
-                            <p className="mr-4 font-bold text-lime-700">{i + 1}</p>
-
-                            <Avatar className="ml-3 mr-6 h-12 w-12 border bg-green-500">
-                                <AvatarImage 
-                                    src={userProgress.userImageSrc}
-                                    className="object-cover"
-                                />
-                            </Avatar>
-
-                            <p className="flex-1 font-bold text-neutral-800">
-                                {userProgress.userName}
-                            </p>
-
-                            <p className="text-muted-foreground">{userProgress.points} XP</p>
-                        </div>
-                    ))}
+                    <h2 className="mb-2 mt-6 text-lg font-bold">All-time leaderboard</h2>
+                    <LeaderboardRows rows={leaderboard} currentUserId={(await auth()).userId ?? undefined} />
                     </div>
             </FeedWrapper>
         </div>
