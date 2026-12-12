@@ -72,10 +72,11 @@ NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/learn
 # Database
 DATABASE_URL=postgresql://user:password@host:5432/lingo
 
-# Stripe (for Pro subscription, optional)
-STRIPE_API_KEY=your_stripe_secret_key
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_public_key
-STRIPE_WEBHOOK_SECRET=your_webhook_secret
+# Razorpay (see docs/PAYMENTS.md)
+RAZORPAY_KEY_ID=rzp_test_xxx
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_xxx
+RAZORPAY_KEY_SECRET=xxx
+RAZORPAY_WEBHOOK_SECRET=xxx
 
 # App
 NEXT_PUBLIC_APP_URL=http://localhost:3000
@@ -117,7 +118,7 @@ lingo/
 │   │   └── shop/        # Hearts & gems shop
 │   ├── (marketing)/     # Landing page
 │   ├── admin/           # Admin panel (course builder)
-│   ├── api/             # API routes (Stripe webhooks)
+│   ├── api/             # API routes (Razorpay webhooks)
 │   └── lesson/          # Lesson quiz interface
 ├── components/          # Reusable UI components
 │   ├── modals/          # Hearts, Practice, Exit modals
@@ -147,7 +148,7 @@ The app uses the following core tables via Drizzle ORM:
 - `challengeOptions` — Answer choices per challenge
 - `challengeProgress` — Tracks which challenges a user has completed
 - `userProgress` — Hearts, XP, active course per user
-- `userSubscription` — Stripe subscription status
+- `subscriptions` — Razorpay subscription status
 
 ---
 

@@ -39,9 +39,12 @@ const LearnPage = async () => {
   }
 
   const isPro = !!userSubscription?.isActive;
+  const subStatus = (userSubscription as { status?: string } | null)?.status;
+  const needsPayment = subStatus === "halted" || subStatus === "pending";
 
   return (
     <div className= "flex flex-row-reverse gap-[48px] px-6">
+      {needsPayment && (<div role="alert" className="mb-4 w-full rounded-xl border-2 border-rose-300 bg-rose-50 p-4 text-rose-700">Payment issue: your Pro subscription is {subStatus}. Please update your payment method in <a className="underline" href="/billing">Billing</a> to keep unlimited hearts.</div>)}
       <StickyWrapper>
         <UserProgress 
           // activeCourse={{title: "Spanish", imgSrc: "es.svg"}}
