@@ -106,14 +106,14 @@ body{ font-family: var(--font-sans); }
 /* ===== Design tokens (Phase 1.5) — single source of truth, mapped in tailwind.config.ts ===== */
 @layer base {
   :root {
-    --brand: 95 82% 32%; --brand-foreground: 0 0% 100%;
+    --brand: 95 82% 26%; --brand-foreground: 0 0% 100%;
     --success: 142 72% 29%; --success-foreground: 0 0% 100%;
-    --warning: 38 92% 45%; --warning-foreground: 0 0% 100%;
+    --warning: 38 92% 36%; --warning-foreground: 0 0% 100%;
     --danger: 346 77% 49%; --danger-foreground: 0 0% 100%;
     --xp: 217 91% 45%; --xp-foreground: 0 0% 100%;
     --gem: 190 95% 32%; --gem-foreground: 0 0% 100%;
     --heart: 346 77% 49%; --heart-foreground: 0 0% 100%;
-    --streak: 24 95% 45%; --streak-foreground: 0 0% 100%;
+    --streak: 24 95% 31%; --streak-foreground: 0 0% 100%;
     --radius-sm: .5rem; --radius-md: .75rem; --radius-lg: 1rem; --radius-xl: 1.5rem;
     --shadow-1: 0 1px 2px rgb(0 0 0 / .06); --shadow-2: 0 4px 12px rgb(0 0 0 / .08);
     --shadow-3: 0 12px 32px rgb(0 0 0 / .12); --shadow-4: 0 24px 48px rgb(0 0 0 / .16);
@@ -122,8 +122,8 @@ body{ font-family: var(--font-sans); }
     font-size: clamp(15px, 0.9rem + 0.25vw, 17px);
   }
   .dark {
-    --brand: 95 70% 45%; --success: 142 65% 45%; --warning: 38 92% 55%; --danger: 346 85% 60%;
-    --xp: 217 91% 60%; --gem: 190 90% 50%; --heart: 346 85% 60%; --streak: 24 95% 58%;
+    --brand: 95 70% 34%; --success: 142 65% 45%; --warning: 38 92% 42%; --danger: 346 85% 60%;
+    --xp: 217 91% 60%; --gem: 190 90% 50%; --heart: 346 85% 60%; --streak: 24 95% 40%;
   }
 }
 @layer utilities {
@@ -136,3 +136,5 @@ body{ font-family: var(--font-sans); }
   .script-content { line-height: 1.9; overflow-wrap: anywhere; }
 }
 [dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+@layer base { :focus-visible { outline: 2px solid hsl(var(--brand)); outline-offset: 2px; } }

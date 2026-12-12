@@ -1,11 +1,2 @@
-import { Loader } from "lucide-react";
-
-const Loading = () => {
-    return (
-        <div className="flex h-full w-full items-center justify-center">
-            <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
-    );
-};
-
-export default Loading;
+import { Skeleton } from "@/components/ui/skeleton";
+export default function Loading() { return (<div className="space-y-4 p-6" aria-busy="true"><Skeleton className="h-10 w-56" /><Skeleton className="h-32 w-full rounded-2xl" /><Skeleton className="h-32 w-full rounded-2xl" /><Skeleton className="h-32 w-full rounded-2xl" /></div>); }

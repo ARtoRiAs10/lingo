@@ -48,14 +48,16 @@ const config: Config = {
   				'2': 'hsl(var(--chart-2))',
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
-  			}
+  				'5': 'hsl(var(--chart-5))',
+  			},
+			brand: 'hsl(var(--brand))', success: 'hsl(var(--success))', warning: 'hsl(var(--warning))', danger: 'hsl(var(--danger))', xp: 'hsl(var(--xp))', gem: 'hsl(var(--gem))', heart: 'hsl(var(--heart))', streak: 'hsl(var(--streak))',
   		},
-  		borderRadius: {
-  			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
-  		}
+		borderRadius: { lg: 'var(--radius-lg)', md: 'var(--radius-md)', sm: 'var(--radius-sm)', xl: 'var(--radius-xl)' },
+		boxShadow: { 1:'var(--shadow-1)', 2:'var(--shadow-2)', 3:'var(--shadow-3)', 4:'var(--shadow-4)', 5:'var(--shadow-5)' },
+		zIndex: { nav:'40', header:'50', overlay:'60', modal:'70', toast:'80' },
+		fontFamily: { display: ['var(--font-display)','var(--font-noto-sans)','sans-serif'], sans: ['var(--font-noto-sans)','system-ui','sans-serif'] },
+		transitionDuration: { fast:'150ms', base:'250ms', slow:'400ms' },
+		transitionTimingFunction: { snappy:'var(--ease-snappy)', soft:'var(--ease-soft)' }
   	}
   },
   plugins: [require("tailwindcss-animate")],
