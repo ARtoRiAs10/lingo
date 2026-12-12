@@ -10,6 +10,7 @@ const isPublicRoute = createRouteMatcher([
   "/terms",
   "/refund-policy",
   "/manifest.webmanifest",
+  "/api/health",
   "/api/razorpay/webhook",
   "/api/cron/(.*)",
   "/sitemap.xml",
