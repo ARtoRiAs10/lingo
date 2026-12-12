@@ -97,3 +97,8 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; } }
+:root{ --font-sans: 'Noto Sans','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Telugu','Noto Sans JP','Noto Sans KR','Noto Sans SC','Noto Sans Arabic', system-ui, sans-serif; }
+body{ font-family: var(--font-sans); }
+[dir="rtl"]{ text-align:right; }

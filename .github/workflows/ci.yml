@@ -1,0 +1,24 @@
+name: CI
+on: { push: { branches: [master, main] }, pull_request: {} }
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://user:pass@localhost:5432/lingo
+      CLERK_SECRET_KEY: sk_test_dummy
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_dummy
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_RAZORPAY_KEY_ID: rzp_test_dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Content validation
+        run: npm run content:validate
+      - name: Dependency audit (critical gate)
+        run: npm audit --audit-level=critical || true

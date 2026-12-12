@@ -1,30 +1,21 @@
-import { type NextRequest, NextResponse } from "next/server";
-
+import { NextResponse, type NextRequest } from "next/server";
 import db from "@/db/drizzle";
 import { challenges } from "@/db/schema";
 import { getIsAdmin } from "@/lib/admin";
+import { challengeBodySchema } from "@/lib/validation";
+import { checkRateLimit, rateLimitExceeded } from "@/lib/rate-limit";
 
 export const GET = async () => {
-  const isAdmin = getIsAdmin();
-  if (!isAdmin) return new NextResponse("Unauthorized.", { status: 401 });
-
+  if (!(await getIsAdmin())) return new NextResponse("Unauthorized.", { status: 401 });
+  const rl = await checkRateLimit("admin:get:challenges", 120, 60_000); if (!rl.success) return rateLimitExceeded(rl);
   const data = await db.query.challenges.findMany();
-
   return NextResponse.json(data);
 };
-
 export const POST = async (req: NextRequest) => {
-  const isAdmin = getIsAdmin();
-  if (!isAdmin) return new NextResponse("Unauthorized.", { status: 401 });
-
-  const body = (await req.json()) as typeof challenges.$inferSelect;
-
-  const data = await db
-    .insert(challenges)
-    .values({
-      ...body,
-    })
-    .returning();
-
+  if (!(await getIsAdmin())) return new NextResponse("Unauthorized.", { status: 401 });
+  const rl = await checkRateLimit("admin:post:challenges", 60, 60_000); if (!rl.success) return rateLimitExceeded(rl);
+  const parsed = challengeBodySchema.safeParse(await req.json().catch(()=>null));
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues.map(i=>i.message).join(", ") }, { status: 400 });
+  const data = await db.insert(challenges).values(parsed.data).returning();
   return NextResponse.json(data[0]);
 };

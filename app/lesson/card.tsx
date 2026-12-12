@@ -46,6 +46,11 @@ export const Card = ({
 
   return (
     <div
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-pressed={selected}
+      aria-disabled={disabled}
+      onKeyDown={(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); handleClick(); } }}
       onClick={handleClick}
       className={cn(
         "h-full cursor-pointer rounded-xl border-2 border-b-4 p-4 hover:bg-black/5 active:border-b-2 lg:p-6",
@@ -63,7 +68,7 @@ export const Card = ({
       {audio}
       {imageSrc && (
         <div className="relative mb-4 aspect-square max-h-[80px] w-full lg:max-h-[150px]">
-          <Image src={imageSrc} fill alt={text} />
+          <Image src={imageSrc} fill sizes="(max-width: 1024px) 50vw, 200px" alt="" aria-hidden />
         </div>
       )}
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { refillHearts } from "@/action/user-progress";
-import { createStripeUrl } from "@/action/user-subscription";
 import { Button } from "@/components/ui/button";
 import { MAX_HEARTS, POINTS_TO_REFILL } from "@/constants";
 import Image from "next/image";
@@ -30,16 +29,7 @@ export const Items = ({
         });
     };
 
-    const onUpgrade = () => {
-        toast.loading("Redirecting to checkout...");
-        startTransition(() => {
-          createStripeUrl()
-            .then((response) => {
-              if (response.data) window.location.href = response.data;
-            })
-            .catch(() => toast.error("Something went wrong."));
-        });
-      };
+    const onUpgrade = () => { window.location.href = "/billing"; };
     return(
         <ul className="w-full">
             <div className="flex w-full items-center gap-x-4 border-t-2 p-4">

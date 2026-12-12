@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { upsertChallengeProgress } from "@/action/challenge-progress";
 import { reduceHearts } from "@/action/user-progress";
 import { MAX_HEARTS } from "@/constants";
-import { challengeOptions, challenges, userSubscription, } from "@/db/schema";
+import { challengeOptions, challenges } from "@/db/schema";
 import { useHeartsModal } from "@/store/use-hearts-modal";
 import { usePracticeModal } from "@/store/use-practice-modal";
 
@@ -29,11 +29,7 @@ type QuizProps = {
     completed: boolean;
     challengeOptions: (typeof challengeOptions.$inferSelect)[];
   })[];
-  userSubscription:
-    | (typeof userSubscription.$inferSelect & {
-        isActive: boolean;
-      })
-    | null;
+  userSubscription: { isActive: boolean } | null;
 };
 
 export const Quiz = ({
@@ -70,7 +66,6 @@ export const Quiz = ({
     return initialPercentage === 100 ? 0 : initialPercentage;
   });
   const [challenges] = useState(initialLessonChallenges);
-  console.log("all challenges:", initialLessonChallenges);
   
   const [activeIndex, setActiveIndex] = useState(() => {
     const uncompletedIndex = challenges.findIndex(
@@ -84,9 +79,7 @@ export const Quiz = ({
   const [status, setStatus] = useState<"none" | "wrong" | "correct">("none");
 
   const challenge = challenges[activeIndex];
-  console.log("Active challenge:", challenge);
   const options = challenge?.challengeOptions ?? [];
-  console.log("Challenge options:", options);
 
   const onNext = () => {
     setActiveIndex((current) => current + 1);
@@ -120,7 +113,7 @@ export const Quiz = ({
 
     if (correctOption.id === selectedOption) {
       startTransition(() => {
-        upsertChallengeProgress(challenge.id)
+        upsertChallengeProgress(challenge.id, selectedOption)
           .then((response) => {
             if (response?.error === "hearts") {
               openHeartsModal();
@@ -234,11 +227,6 @@ export const Quiz = ({
               {challenge.type === "ASSIST" && (
                 <QuestionBubble question={challenge.question} />
               )}
-              {/* console.log(!!!!!!!!!!!!); */}
-{/*               
-    console.log("challenges:", challenges);
-    console.log("activeIndex:", activeIndex);
-    console.log("challenge at activeIndex:",        challenges[activeIndex]); */}
               <Challenge
                 options={options}
                 onSelect={onSelect}
@@ -248,8 +236,6 @@ export const Quiz = ({
                 type={challenge.type}
                 
               />
-
-              {/* console.log(`Challenge`); */}
             </div>
           </div>
         </div>

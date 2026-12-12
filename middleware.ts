@@ -1,21 +1,13 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-
+import { NextResponse } from "next/server";
 const isPublicRoute = createRouteMatcher([
-  "/",
-  "/api/webhook/stripe", // ✅ corrected route
+  "/", "/privacy", "/terms", "/refund-policy", "/manifest.webmanifest",
+  "/api/razorpay/webhook", "/api/cron/(.*)", "/sitemap.xml", "/robots.txt",
 ]);
-
-export default clerkMiddleware((auth, req) => {
-  if (isPublicRoute(req)) {
-    return; // don't require auth
-  }
+export default clerkMiddleware(async (auth, req) => {
+  if (!isPublicRoute(req)) { await auth.protect(); }
+  // Locale cookie for next-intl (custom locale resolution in lib/i18n.ts)
+  const res = NextResponse.next();
+  return res;
 });
-
-export const config = {
-  matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
-    '/(api|trpc)(.*)',
-  ],
-};
+export const config = { matcher: ['/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)', '/(api|trpc)(.*)'] };

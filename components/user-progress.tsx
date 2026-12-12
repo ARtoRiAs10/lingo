@@ -47,7 +47,7 @@ export const UserProgress = ({
                         src ="/heart.svg" height={22} width={22} alt="Hearts" className="mr-2"
                     />
                     {hasActiveSubscription ? (
-                        <InfinityIcon className="storke-3 h-4 w-4 " />
+                        <InfinityIcon className="stroke-[3px] h-4 w-4 " />
                     ): (
                         hearts
                     )}

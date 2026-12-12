@@ -5,8 +5,8 @@ import { Sidebar } from "./sidebar"
 export const MobileSidebar = () => {   
     return (
         <Sheet>
-            <SheetTrigger>
-                <Menu className="text-white" />
+            <SheetTrigger aria-label="Open navigation menu">
+                <Menu className="text-white" aria-hidden />
             </SheetTrigger>
             <SheetContent className="p-0 z-[100]" side="right">
                 <Sidebar />

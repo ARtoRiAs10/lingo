@@ -10,16 +10,13 @@ import {
   lessons,
   units,
   userProgress,
-  userSubscription
 } from "./schema";
+import { isSubscriptionActive } from "@/lib/entitlements";
+import { unstable_cache } from "next/cache";
 
-const DAY_IN_MS = 86_400_000;
 
-export const getCourses = cache(async () => {
-  const data = await db.query.courses.findMany();
-
-  return data;
-});
+const getCoursesCached = unstable_cache(async () => db.query.courses.findMany({ orderBy: (c,{asc})=>[asc(c.popularityRank), asc(c.title)] }), ["courses"], { revalidate: 60, tags: ["courses"] });
+export const getCourses = cache(async () => getCoursesCached());
 
 export const getUserProgress = cache(async () => {
   const { userId } = await auth();
@@ -194,6 +191,7 @@ export const getLessonPercentage = cache(async () => {
 
   if (!lesson) return 0;
 
+  if (lesson.challenges.length === 0) return 0;
   const completedChallenges = lesson.challenges.filter(
     (challenge) => challenge.completed
   );
@@ -207,23 +205,16 @@ export const getLessonPercentage = cache(async () => {
 
 export const getUserSubscription = cache(async () => {
   const { userId } = await auth();
-
   if (!userId) return null;
-
-  const data = await db.query.userSubscription.findFirst({
-    where: eq(userSubscription.userId, userId),
+  const { subscriptions } = await import("./schema");
+  const data = await db.query.subscriptions.findFirst({
+    where: (await import("drizzle-orm")).eq(subscriptions.userId, userId),
+    orderBy: (s, { desc }) => [desc(s.createdAt)],
   });
-
-  if (!data) return null;
-
-  const isActive =
-    data.stripePriceId &&
-    data.stripeCurrentPeriodEnd?.getTime() + DAY_IN_MS > Date.now();
-
-  return {
-    ...data,
-    isActive: !!isActive,
-  };
+  const prog = await db.query.userProgress.findFirst({ where: eq(userProgress.userId, userId), columns: { proUntil: true } });
+  const proByReferral = !!prog?.proUntil && prog.proUntil.getTime() > Date.now();
+  if (!data && !proByReferral) return null;
+  return { ...(data ?? { id: 0, userId, razorpaySubscriptionId: "", planKey: "referral", status: "active" as string, currentPeriodEnd: prog?.proUntil ?? null }), isActive: proByReferral || isSubscriptionActive(data?.status, data?.currentPeriodEnd) };
 });
 
 export const getTopTenUsers = cache(async () => {

@@ -1,54 +1,31 @@
 import { eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
-
 import db from "@/db/drizzle";
 import { lessons } from "@/db/schema";
 import { getIsAdmin } from "@/lib/admin";
+import { lessonBodySchema, parseIdParam } from "@/lib/validation";
+import { checkRateLimit, rateLimitExceeded } from "@/lib/rate-limit";
 
-export const GET = async (
-  _req: NextRequest,
-  { params }: { params: { lessonId: number } }
-) => {
-  const isAdmin = getIsAdmin();
-  if (!isAdmin) return new NextResponse("Unauthorized.", { status: 401 });
-
-  const data = await db.query.lessons.findFirst({
-    where: eq(lessons.id, params.lessonId),
-  });
-
-  return NextResponse.json(data);
+type Ctx = { params: { lessonId: string } };
+export const GET = async (_req: NextRequest, { params }: Ctx) => {
+  if (!(await getIsAdmin())) return new NextResponse("Unauthorized.", { status: 401 });
+  const id = parseIdParam(params.lessonId); if (id === null) return NextResponse.json({error:"Invalid id"},{status:400});
+  const data = await db.query.lessons.findFirst({ where: eq(lessons.id, id) });
+  return NextResponse.json(data ?? {});
 };
-
-export const PUT = async (
-  req: NextRequest,
-  { params }: { params: { lessonId: number } }
-) => {
-  const isAdmin = getIsAdmin();
-  if (!isAdmin) return new NextResponse("Unauthorized.", { status: 401 });
-
-  const body = (await req.json()) as typeof lessons.$inferSelect;
-  const data = await db
-    .update(lessons)
-    .set({
-      ...body,
-    })
-    .where(eq(lessons.id, params.lessonId))
-    .returning();
-
-  return NextResponse.json(data[0]);
+export const PUT = async (req: NextRequest, { params }: Ctx) => {
+  if (!(await getIsAdmin())) return new NextResponse("Unauthorized.", { status: 401 });
+  const rl = await checkRateLimit("admin:put:lessons", 60, 60_000); if (!rl.success) return rateLimitExceeded(rl);
+  const id = parseIdParam(params.lessonId); if (id === null) return NextResponse.json({error:"Invalid id"},{status:400});
+  const parsed = lessonBodySchema.partial().safeParse(await req.json().catch(()=>null));
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues.map(i=>i.message).join(", ") }, { status: 400 });
+  const patch = parsed.data as Record<string, unknown>;
+  const data = await db.update(lessons).set(patch).where(eq(lessons.id, id)).returning();
+  return NextResponse.json(data[0] ?? {});
 };
-
-export const DELETE = async (
-  _req: NextRequest,
-  { params }: { params: { lessonId: number } }
-) => {
-  const isAdmin = getIsAdmin();
-  if (!isAdmin) return new NextResponse("Unauthorized.", { status: 401 });
-
-  const data = await db
-    .delete(lessons)
-    .where(eq(lessons.id, params.lessonId))
-    .returning();
-
-  return NextResponse.json(data[0]);
+export const DELETE = async (_req: NextRequest, { params }: Ctx) => {
+  if (!(await getIsAdmin())) return new NextResponse("Unauthorized.", { status: 401 });
+  const id = parseIdParam(params.lessonId); if (id === null) return NextResponse.json({error:"Invalid id"},{status:400});
+  const data = await db.delete(lessons).where(eq(lessons.id, id)).returning();
+  return NextResponse.json(data[0] ?? {});
 };

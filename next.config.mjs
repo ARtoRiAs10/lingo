@@ -1,30 +1,30 @@
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://*.clerk.accounts.dev https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.clerk.accounts.dev https://api.razorpay.com https://checkout.razorpay.com https://*.posthog.com https://*.ingest.sentry.io",
+  "frame-src 'self' https://checkout.razorpay.com https://*.clerk.accounts.dev https://challenges.cloudflare.com",
+  "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+].join("; ");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    async headers() {
-      return [
-        {
-          source: "/api/(.*)",
-          headers: [
-            {
-              key: "Access-Control-Allow-Origin",
-              value: "*",
-            },
-            {
-              key: "Access-Control-Allow-Methods",
-              value: "GET, POST, PUT, DELETE, OPTIONS",
-            },
-            {
-              key: "Access-Control-Allow-Headers",
-              value: "Content-Type, Authorization",
-            },
-            {
-              key: "Content-Range",
-              value: "bytes : 0-9/*",
-            },
-          ],
-        },
-      ];
-    },
-  };
-  
-  export default nextConfig;
+  reactStrictMode: true,
+  poweredByHeader: false,
+  images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
+  async headers() {
+    return [
+      { source: "/(.*)", headers: [
+        { key: "Content-Security-Policy", value: csp },
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+      ]},
+    ];
+  },
+};
+export default nextConfig;

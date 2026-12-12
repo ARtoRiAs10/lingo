@@ -16,7 +16,6 @@ export const PracticeModal = () => {
 
     // const onClick = () => {
     //     close();
-    //     router.push("/store");
     // };
 
     if (!isClient) return null;
