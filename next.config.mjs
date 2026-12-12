@@ -1,4 +1,5 @@
 import createNextIntlPlugin from 'next-intl/plugin';
+import bundleAnalyzer from '@next/bundle-analyzer';
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 const csp = [
   "default-src 'self'",
@@ -29,4 +30,5 @@ const nextConfig = {
     ];
   },
 };
-export default withNextIntl(nextConfig);
+const withAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
+export default withAnalyzer(withNextIntl(nextConfig));

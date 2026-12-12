@@ -1,7 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 const isPublicRoute = createRouteMatcher([
-  "/", "/privacy", "/terms", "/refund-policy", "/manifest.webmanifest",
+  "/", "/privacy", "/design-system", "/terms", "/refund-policy", "/manifest.webmanifest",
   "/api/razorpay/webhook", "/api/cron/(.*)", "/sitemap.xml", "/robots.txt", "/share/(.*)",
 ]);
 export default clerkMiddleware(async (auth, req) => {
