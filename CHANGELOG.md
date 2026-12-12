@@ -1,5 +1,20 @@
 # Changelog
 
+## Phase 1.5 — UI/UX overhaul & content depth
+- All 27 courses expanded 8→20 units (foundation→elementary→intermediate→advanced→fluency:
+  storytelling, hypotheticals, formal register, debate/idioms), 800 challenges/course, phrase-level
+  advanced units, new `units.level` migration. Still Beta/draft pending native-speaker review.
+- Design tokens (brand/success/warning/danger/XP/gem/heart/streak, shadows, radii, z, motion),
+  light/dark themes (next-themes), Sora display + Noto Sans, primitives (Badge/Skeleton/Input/
+  Select/Tabs/Tooltip/EmptyState, Button loading+chunky press), Ladle stories + `/design-system`.
+- Framer Motion system (`lib/motion`, LazyMotion domAnimation, reduced-motion everywhere):
+  page transitions, sliding nav/bottom-bar indicators, animated lesson (slides, shake/pop,
+  hearts/XP/combo, confetti results, achievement/streak modals), learn path, leaderboard podium,
+  shop/quest bursts, redesigned landing + Razorpay pricing, payment polling/success states.
+- QA: Playwright visual screenshots (docs/screenshots/, landing verified), axe WCAG AA passing
+  on landing (brand/streak tokens darkened to meet 4.5:1), bundle-analyzer wired; lesson route
+  First Load 124→165 kB (budget overage recorded in docs/UI_CHANGELOG.md).
+
 ## Phases 0–4 (production hardening)
 - **Phase 0 (audit):** AUDIT.md with OWASP Top-10 + ASVS checklist; `.env`
   untracked, `.gitignore` fixed, `.env.example` added; secret-rotation and
