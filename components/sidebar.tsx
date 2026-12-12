@@ -21,7 +21,7 @@ export const Sidebar = async ({ className } : Props) => {
     const t = await getTranslations({ locale, namespace: "nav" });
     return (
         
-            <div className={cn("flex  h-full lg:w-[256px] lg:fixed left-0 top-0 px-4 border-r-2 flex-col", className)}>
+            <div className={cn("flex  h-full md:w-[76px] lg:w-[256px] lg:fixed left-0 top-0 px-4 border-r-2 flex-col", className)}>
                 <Link href="/learn">
                 <div className="pt-8 pl-4 pb-7 flex items-center gap-x-3">
                                     <Image src="/mascot.svg" height={40} width={40} alt="Mascot" />

@@ -7,6 +7,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Noto_Sans, Sora } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { MotionProvider } from "@/lib/motion/components";
 import { cookies } from "next/headers";
 import { resolveLocale } from "@/lib/i18n";
 import "./globals.css";
@@ -34,12 +35,12 @@ export default function RootLayout({
     <ClerkProvider>
     <html lang={locale} dir={dir}>
       <body className={`${notoSans.variable} ${displayFont.variable} font-sans antialiased`}>
-        <ThemeProvider><Toaster richColors closeButton/>
+        <ThemeProvider><MotionProvider><Toaster richColors closeButton/>
         <AnalyticsInit />
         <ExitModal />
         <HeartsModal />
         <PracticeModal />
-        {children}</ThemeProvider>
+        {children}</MotionProvider></ThemeProvider>
         <script dangerouslySetInnerHTML={{ __html: "if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}" }} />
       </body>
     </html>
