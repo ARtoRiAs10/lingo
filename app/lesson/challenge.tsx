@@ -27,7 +27,7 @@ export const Challenge = ({
       className={cn(
         "grid gap-2",
         type === "ASSIST" && "grid-cols-1",
-        type === "SELECT" &&
+        (type === "SELECT" || type === "LISTEN" || type === "TRANSLATE" || type === "MATCH_PAIRS" || type === "SPEAK" || type === "TYPE") &&
           "grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]"
       )}
     >

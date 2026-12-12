@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "learn": "Lernen",
+    "leaderboard": "Rangliste",
+    "quests": "Aufgaben",
+    "shop": "Shop",
+    "billing": "Abrechnung",
+    "friends": "Freunde",
+    "account": "Konto"
+  },
+  "courses": {
+    "title": "Sprachkurse",
+    "popular": "Beliebt",
+    "european": "Europäisch",
+    "asian": "Asiatisch",
+    "indian": "Indische Sprachen",
+    "beta": "Beta"
+  }
+}

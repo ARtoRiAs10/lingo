@@ -4,6 +4,10 @@ import { Loader } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { SidebarItem } from "./sidebar-item";
+import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
+import { resolveLocale } from "@/lib/i18n";
+import { LocaleSwitcher } from "./locale-switcher";
 
 type Props = {
     className?: string;
@@ -11,7 +15,9 @@ type Props = {
 };
 
 
-export const Sidebar = ({ className } : Props) => {
+export const Sidebar = async ({ className } : Props) => {
+    const locale = resolveLocale(cookies().get("NEXT_LOCALE")?.value, null);
+    const t = await getTranslations({ locale, namespace: "nav" });
     return (
         
             <div className={cn("flex  h-full lg:w-[256px] lg:fixed left-0 top-0 px-4 border-r-2 flex-col", className)}>
@@ -25,31 +31,31 @@ export const Sidebar = ({ className } : Props) => {
         </Link>
         <div className="flex flex-col gap-y-2 flex-1">
         <SidebarItem 
-            label="Learn" 
+            label={t("learn")} 
             href="/learn"
             iconSrc="/learn.svg"
             />
 
         <SidebarItem 
-            label="Leaderboard" 
+            label={t("leaderboard")} 
             href="/leaderboard"
             iconSrc="/leaderboard.svg"
             
             />
             
         <SidebarItem 
-            label="quests" 
+            label={t("quests")} 
             href="/quests"
             iconSrc="/quests.svg"
             />
 
         
 
-        <SidebarItem 
-            label="shop" 
-            href="/shop"
-            iconSrc="/shop.svg"
-            />
+        <SidebarItem label={t("shop")} href="/shop" iconSrc="/shop.svg" />
+        <SidebarItem label={t("billing")} href="/billing" iconSrc="/points.svg" />
+        <SidebarItem label={t("friends")} href="/friends" iconSrc="/learn.svg" />
+        <SidebarItem label={t("account")} href="/account" iconSrc="/mascot.svg" />
+        <div className="pt-2"><LocaleSwitcher current={locale} /></div>
 
         </div>
 

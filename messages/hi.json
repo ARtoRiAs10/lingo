@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "learn": "सीखें",
+    "leaderboard": "लीडरबोर्ड",
+    "quests": "क्वेस्ट",
+    "shop": "दुकान",
+    "billing": "बिलिंग",
+    "friends": "दोस्त",
+    "account": "खाता"
+  },
+  "courses": {
+    "title": "भाषा पाठ्यक्रम",
+    "popular": "लोकप्रिय",
+    "european": "यूरोपीय",
+    "asian": "एशियाई",
+    "indian": "भारतीय भाषाएँ",
+    "beta": "बीटा"
+  }
+}

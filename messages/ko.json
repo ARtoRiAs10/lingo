@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "learn": "학습",
+    "leaderboard": "리더보드",
+    "quests": "퀘스트",
+    "shop": "상점",
+    "billing": "결제",
+    "friends": "친구",
+    "account": "계정"
+  },
+  "courses": {
+    "title": "언어 강좌",
+    "popular": "인기",
+    "european": "유럽",
+    "asian": "아시아",
+    "indian": "인도 언어",
+    "beta": "베타"
+  }
+}

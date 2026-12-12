@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "learn": "学ぶ",
+    "leaderboard": "リーダーボード",
+    "quests": "クエスト",
+    "shop": "ショップ",
+    "billing": "請求",
+    "friends": "友達",
+    "account": "アカウント"
+  },
+  "courses": {
+    "title": "言語コース",
+    "popular": "人気",
+    "european": "ヨーロッパ",
+    "asian": "アジア",
+    "indian": "インドの言語",
+    "beta": "ベータ"
+  }
+}

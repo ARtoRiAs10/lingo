@@ -16,6 +16,8 @@ import { useHeartsModal } from "@/store/use-hearts-modal";
 import { usePracticeModal } from "@/store/use-practice-modal";
 
 import { Challenge } from "./challenge";
+import { ReportMistake } from "@/components/report-mistake";
+import { track } from "@/lib/analytics";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { QuestionBubble } from "./question-bubble";
@@ -57,6 +59,7 @@ export const Quiz = ({
   const { open: openPracticeModal } = usePracticeModal();
 
   useMount(() => {
+    track("lesson_started", { lessonId: initialLessonId });
     if (initialPercentage === 100) openPracticeModal();
   });
 
@@ -82,7 +85,18 @@ export const Quiz = ({
   const options = challenge?.challengeOptions ?? [];
 
   const onNext = () => {
+    if (activeIndex + 1 >= challenges.length) track("lesson_completed", { lessonId, challenges: challenges.length });
     setActiveIndex((current) => current + 1);
+  };
+  const speakText = (text: string) => { try { const u = new SpeechSynthesisUtterance(text); window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* speechSynthesis unsupported */ } };
+  const startSpeaking = () => {
+    const w = window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void } };
+    const Ctor = w.webkitSpeechRecognition;
+    if (!Ctor) { toast.message("Speech recognition is not available in this browser."); return; }
+    const rec = new Ctor(); rec.lang = "en-US";
+    const correct = options.find(o=>o.correct);
+    rec.onresult = (e) => { const said = e.results[0][0].transcript.trim().toLowerCase(); const target = (correct?.text ?? "").toLowerCase(); if (correct && said && (target.includes(said) || said.includes(target))) setSelectedOption(correct.id); else toast.message("Try again — listen to the word and repeat it."); };
+    rec.start();
   };
 
   const onSelect = (id: number) => {
@@ -227,6 +241,9 @@ export const Quiz = ({
               {challenge.type === "ASSIST" && (
                 <QuestionBubble question={challenge.question} />
               )}
+              {challenge.type === "LISTEN" && (<div className="mb-4"><button type="button" className="rounded-xl border-2 px-4 py-2 font-bold" onClick={()=>{ const c = options.find(o=>o.correct); if (c) speakText(c.text); }} aria-label="Play the word you need to pick">🔊 Listen</button></div>)}
+              {challenge.type === "SPEAK" && (<div className="mb-4"><button type="button" className="rounded-xl border-2 px-4 py-2 font-bold" onClick={startSpeaking} aria-label="Speak the answer">🎤 Speak (Web Speech API)</button></div>)}
+              {challenge.type === "TYPE" && (<form className="mb-4 flex gap-2" onSubmit={(e)=>{ e.preventDefault(); const input = new FormData(e.currentTarget).get("typed"); const c = options.find(o=>o.correct); const norm = (s: unknown)=>String(s??"").trim().toLowerCase(); if (c && (norm(input)===norm(c.text) || norm(input)===norm(c.romanization))) setSelectedOption(c.id); else if (options[0]) setSelectedOption(options[0].id); }}><label className="sr-only" htmlFor="type-answer">Type the answer</label><input id="type-answer" name="typed" aria-label="Type the answer" className="w-full rounded-xl border-2 px-3 py-2" placeholder="Type the word" /><button type="submit" className="rounded-xl border-2 px-3 font-bold">Set answer</button></form>)}
               <Challenge
                 options={options}
                 onSelect={onSelect}
@@ -234,8 +251,9 @@ export const Quiz = ({
                 selectedOption={selectedOption}
                 disabled={pending}
                 type={challenge.type}
-                
               />
+              {status !== "none" && challenge.explanation && (<p role="status" className="mt-4 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">{challenge.explanation}</p>)}
+              <div className="mt-3"><ReportMistake challengeId={challenge.id} /></div>
             </div>
           </div>
         </div>

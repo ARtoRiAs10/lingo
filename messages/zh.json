@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "learn": "学习",
+    "leaderboard": "排行榜",
+    "quests": "任务",
+    "shop": "商店",
+    "billing": "账单",
+    "friends": "朋友",
+    "account": "账户"
+  },
+  "courses": {
+    "title": "语言课程",
+    "popular": "热门",
+    "european": "欧洲",
+    "asian": "亚洲",
+    "indian": "印度语言",
+    "beta": "测试版"
+  }
+}
