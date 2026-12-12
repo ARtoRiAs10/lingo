@@ -26,6 +26,7 @@ export const courseUnitSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().min(1).max(500),
   order: z.number().int().positive(),
+  level: z.enum(["foundation","elementary","intermediate","advanced","fluency"]).optional(),
   lessons: z.array(courseLessonSchema).min(1),
 });
 export const courseContentSchema = z.object({

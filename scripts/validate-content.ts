@@ -19,7 +19,10 @@ for (const dir of dirs) {
   if (!parsed.success) { errors.push(`${dir}: schema: ${parsed.error.issues.map(i=>`${i.path.join(".")}:${i.message}`).join("; ")}`); continue; }
   const data = parsed.data; const range = SCRIPT_RANGES[data.course.code];
   if (data.course.code !== dir) errors.push(`${dir}: course.code ${data.course.code} does not match directory`);
+  if (data.units.length < 20) errors.push(`${dir}: expected 20 units (foundation→fluency), got ${data.units.length}`);
   data.units.forEach((unit,ui)=>{
+    if (!unit.level) errors.push(`${dir} unit ${ui+1}: missing CEFR-style level`);
+
     if (unit.lessons.length !== 5) errors.push(`${dir} unit ${ui+1}: expected 5 lessons, got ${unit.lessons.length}`);
     unit.lessons.forEach((lesson,li)=>{
       if (lesson.challenges.length < 8 || lesson.challenges.length > 10) errors.push(`${dir} u${ui+1}l${li+1}: expected 8-10 challenges, got ${lesson.challenges.length}`);
@@ -37,4 +40,5 @@ for (const dir of dirs) {
   });
 }
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`OK: ${dirs.length} courses valid (8 units × 5 lessons × 8 challenges each)`);
+if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+console.log(`OK: ${dirs.length} courses valid (20 units foundation→fluency × 5 lessons × 8 challenges each)`);

@@ -1,0 +1,1 @@
+ALTER TABLE "units" ADD COLUMN "level" text DEFAULT 'foundation' NOT NULL;

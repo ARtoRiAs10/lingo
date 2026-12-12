@@ -17,7 +17,7 @@ async function seedOne(code: string) {
   const [row] = await db.insert(courses).values(course).onConflictDoUpdate({ target: courses.code, set: course }).returning({ id: courses.id });
   await db.delete(units).where(eq(units.courseId, row.id)); // cascades lessons/challenges/options
   for (const u of unitData) {
-    const [unit] = await db.insert(units).values({ title: u.title, description: u.description, order: u.order, courseId: row.id }).returning({ id: units.id });
+    const [unit] = await db.insert(units).values({ title: u.title, description: u.description, order: u.order, level: u.level ?? 'foundation', courseId: row.id }).returning({ id: units.id });
     for (const l of u.lessons) {
       const [lesson] = await db.insert(lessons).values({ title: l.title, order: l.order, unitId: unit.id }).returning({ id: lessons.id });
       for (const ch of l.challenges) {

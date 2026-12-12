@@ -23,7 +23,7 @@ export const courses = pgTable("courses", {
 
 export const units = pgTable("units", {
   id: serial("id").primaryKey(), title: text("title").notNull(), description: text("description").notNull(),
-  courseId: integer("course_id").references(()=>courses.id,{onDelete:"cascade"}).notNull(), order: integer("order").notNull(),
+  courseId: integer("course_id").references(()=>courses.id,{onDelete:"cascade"}).notNull(), order: integer("order").notNull(), level: text("level").notNull().default("foundation"),
 }, (t)=>[index("units_course_id_idx").on(t.courseId)]);
 
 export const lessons = pgTable("lessons", {

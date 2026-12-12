@@ -45,14 +45,15 @@ L("sat","Santali","ᱥᱟᱱᱛᱟᱲᱤ","Ol Chiki","sat-IN","Indian languages"
 L("mni","Manipuri (Meitei)","ꯃꯅꯤꯄꯨꯔꯤ","Meitei Mayek","mni-IN","Indian languages",27,"/mascot.svg",["ꯅꯃꯁꯀꯥꯔ","ꯕꯤꯗꯥꯌ","ꯊꯥꯒꯠꯆꯔꯤ","ꯍꯣꯢ","ꯅꯠꯇꯦ","ꯆꯥꯅꯕꯤꯗꯨꯅ","ꯏꯁꯤꯡ","ꯆꯥꯅꯕ","ꯃꯤ","ꯅꯨꯄꯤ","ꯃꯆꯥꯅꯨꯄꯥ","ꯃꯆꯥꯅꯨꯄꯤ","ꯃꯔꯨꯞ","ꯃꯃꯥ","ꯄꯥꯄꯥ","ꯏꯃꯨꯡ","ꯌꯨꯝ","ꯂꯥꯢꯔꯤꯛ","ꯁꯨꯜ","ꯍꯨꯢ","ꯍꯨꯢꯗꯣꯡ","ꯅꯣꯡꯗꯥꯟ","ꯊꯥ","ꯍꯧꯖꯤꯛ","ꯍꯥꯟꯅ","ꯅꯨꯡꯁꯤ","ꯅꯨꯡꯉꯥꯢꯕ","ꯑꯃꯥ","ꯅꯤꯃꯥ","ꯑꯍꯨꯝ","ꯃꯔꯤ","ꯃꯉꯥ","ꯑꯌꯨꯛ","ꯅꯨꯡꯁꯤꯕ","ꯅꯨꯡꯊꯤꯜ","ꯆꯥꯕ","ꯆꯠꯄ","ꯃꯃꯤꯡ","ꯀꯔꯝꯅ","ꯀꯗꯥꯢ"]),
 ];
 
-const UNIT_THEMES = ["Basics and Greetings","Numbers","Family","Food","Travel","Daily Routine","Shopping","Questions & Small Talk"] as const;
+const UNIT_THEMES = ["Basics and Greetings","Numbers","Family","Food","Travel","Daily Routine","Shopping","Questions & Small Talk","Introductions & Extended Small Talk","Home, City & Directions","Past Experiences & Storytelling","Future Plans & Intentions","Work, School & Money","Health & Emergencies","Technology & Media","Opinions, Feelings & Agreements","Stories & Lived Experiences","Hypotheticals & Conditional Speaking","Formal & Polite Register","Fluency: Debate, Idioms & Proverbs"] as const;
+const UNIT_LEVELS = ["foundation","foundation","foundation","foundation","elementary","elementary","elementary","elementary","elementary","elementary","intermediate","intermediate","intermediate","intermediate","intermediate","advanced","advanced","advanced","fluency","fluency"] as const;
 const TYPES = ["SELECT","ASSIST","LISTEN","TRANSLATE","MATCH_PAIRS","SPEAK","TYPE","SELECT"] as const;
 const IMAGE_BY_CONCEPT: Record<string,string> = { man:"/man.svg", woman:"/woman.svg", boy:"/man.svg", girl:"/woman.svg", cat:"/mascot.svg", dog:"/mascot.svg", sun:"/mascot.svg", moon:"/mascot.svg", house:"/mascot.svg", book:"/mascot.svg" };
 
 function buildCourse(lang: LangMeta) {
   if (lang.words.length !== CONCEPTS.length) throw new Error(`${lang.code}: expected ${CONCEPTS.length} words, got ${lang.words.length}`);
   const units = UNIT_THEMES.map((theme, ui) => ({
-    title: `Unit ${ui+1}: ${theme}`, description: theme, order: ui+1,
+    title: `Unit ${ui+1}: ${theme}`, description: theme, order: ui+1, level: UNIT_LEVELS[ui],
     lessons: Array.from({length:5}, (_, li) => {
       const lessonGlobal = ui*5+li;
       const poolIdx = Array.from({length:8},(_,k)=>(lessonGlobal*3+k)%CONCEPTS.length);
@@ -60,12 +61,20 @@ function buildCourse(lang: LangMeta) {
         const conceptIdx = poolIdx[ci % poolIdx.length];
         const en = CONCEPTS[conceptIdx]; const word = lang.words[conceptIdx];
         const distractors = [lang.words[(conceptIdx+7)%CONCEPTS.length], lang.words[(conceptIdx+13)%CONCEPTS.length]];
-        const optsRaw = [{text:word,correct:true},{text:distractors[0],correct:false},{text:distractors[1],correct:false}];
+        const isAdvanced = ui >= 8;
+        const phraseWord = lang.words[(conceptIdx+5)%CONCEPTS.length];
+        const phraseEn = CONCEPTS[(conceptIdx+5)%CONCEPTS.length];
+        const asPhrase = (w:string, w2:string) => `${w} ${w2}`;
+        const optsRaw = isAdvanced
+          ? [{text:asPhrase(word,phraseWord),correct:true},{text:asPhrase(distractors[0],phraseWord),correct:false},{text:asPhrase(word,distractors[1]),correct:false}]
+          : [{text:word,correct:true},{text:distractors[0],correct:false},{text:distractors[1],correct:false}];
         const shift = (lessonGlobal+ci)%3;
         const options = [...optsRaw.slice(shift), ...optsRaw.slice(0,shift)].map(o=>({ ...o, imageSrc: o.correct ? (IMAGE_BY_CONCEPT[en] ?? null) : null, audioSrc: `/tts/${lang.code}/${en.replace(/[^a-z0-9]+/gi,"-").toLowerCase()}.mp3`, romanization: null as string|null }));
         const type = TYPES[ci % TYPES.length];
-        const question = type==="ASSIST" ? `"${en}"` : type==="LISTEN" ? "Listen and pick the word you hear" : type==="SPEAK" ? `Say: ${word}` : type==="TYPE" ? `Type “${en}” in ${lang.title}` : `Which one of these is “${en}”?`;
-        return { type, question, order: ci+1, explanation: `“${en}” means “${word}” in ${lang.title}.`, tag: `${theme.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-vocab`, romanization: null as string|null, audioSrc: `/tts/${lang.code}/${en.replace(/[^a-z0-9]+/gi,"-").toLowerCase()}.mp3`, options };
+        const question = ui >= 8
+          ? (type==="SPEAK" ? `Say it fluently: “${en} ${phraseEn}”` : type==="LISTEN" ? `Listen and pick the phrase for “${en} ${phraseEn}”` : type==="TYPE" ? `Type the phrase meaning “${en} ${phraseEn}”` : `In conversation (“${theme}”), which phrase means “${en} ${phraseEn}”?`)
+          : (type==="ASSIST" ? `"${en}"` : type==="LISTEN" ? "Listen and pick the word you hear" : type==="SPEAK" ? `Say: ${word}` : type==="TYPE" ? `Type “${en}” in ${lang.title}` : `Which one of these is “${en}”?`);
+        return { type, question, order: ci+1, explanation: ui >= 8 ? `Fluent phrase: “${en} ${phraseEn}” = “${asPhrase(word,phraseWord)}” in ${lang.title} (${UNIT_LEVELS[ui]} level, ${theme}).` : `“${en}” means “${word}” in ${lang.title}.`, tag: `${UNIT_LEVELS[ui]}-${theme.toLowerCase().replace(/[^a-z0-9]+/g,"-")}`, romanization: null as string|null, audioSrc: `/tts/${lang.code}/${en.replace(/[^a-z0-9]+/gi,"-").toLowerCase()}.mp3`, options };
       });
       return { title: li===0 && ui===0 ? `Writing & greetings (${lang.script})` : `${theme} ${li+1}`, order: li+1, challenges };
     }),
@@ -92,7 +101,7 @@ async function main() {
     const words = await draftWordsViaProvider(lang);
     const course = buildCourse({ ...lang, words });
     const dir = path.join("content", lang.code); mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, "course.json"), JSON.stringify(course, null, 2)+"\n");
+    writeFileSync(path.join(dir, "course.json"), JSON.stringify(course)+"\n");
     console.log("wrote", path.join(dir,"course.json"), "(draft/Beta until native-speaker review)");
   }
 }
