@@ -13,11 +13,11 @@ const buttonVariants = cva(
         locked: "bg-neutral-200 text-primary-foreground hover:bg-neutral-200/90 border-neutral-400 border-b-4 active:border-b-0",
         default:
           "bg-white text-black border-slate-200 border-2 border-b-4 active:border-b-2 hover:bg-slate-100 text-slate-500",
-          primary:"bg-sky-400 text-primary-foreground hover:bg-sky-400/90 border-sky-500 border-b-4 active:border-b-0",
+          primary:"bg-xp text-white hover:bg-xp/90 border-xp border-b-4 active:border-b-0 active:translate-y-0.5",
           primaryOutline: "bg-white text-sky-500 hover:bg-slate-100",
-          secondary:"bg-green-500 text-primary-foreground hover:bg-green-400/90 border-green-500 border-b-4 active:border-b-0",
+          secondary:"bg-brand text-white hover:bg-brand/90 border-brand border-b-4 active:border-b-0 active:translate-y-0.5",
           secondaryOutline: "bg-white text-green-500 hover:bg-slate-100",
-          danger:"bg-rose-500 text-primary-foreground hover:bg-rose-400/90 border-rose-600 border-b-4 active:border-b-0",
+          danger:"bg-danger text-white hover:bg-danger/90 border-danger border-b-4 active:border-b-0 active:translate-y-0.5",
           dangerOutline: "bg-white text-rose-500 hover:bg-slate-100",
           super:"bg-indigo-500 text-primary-foreground hover:bg-indigo-400/90 border-indigo-600 border-b-4 active:border-b-0",
           superOutline: "bg-white text-indigo-500 hover:bg-slate-100",
@@ -46,15 +46,20 @@ export interface ButtonProps
   asChild?: boolean
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps & { loading?: boolean }>(
+  ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         {...props}
-      />
+      >
+        {loading ? <span aria-hidden className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : null}
+        {children}
+      </Comp>
     )
   }
 )

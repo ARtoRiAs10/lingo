@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { resolveLocale } from "@/lib/i18n";
 import { LocaleSwitcher } from "./locale-switcher";
+import { ThemeToggle } from "./theme-toggle";
 
 type Props = {
     className?: string;
@@ -55,7 +56,7 @@ export const Sidebar = async ({ className } : Props) => {
         <SidebarItem label={t("billing")} href="/billing" iconSrc="/points.svg" />
         <SidebarItem label={t("friends")} href="/friends" iconSrc="/learn.svg" />
         <SidebarItem label={t("account")} href="/account" iconSrc="/mascot.svg" />
-        <div className="pt-2"><LocaleSwitcher current={locale} /></div>
+        <div className="flex items-center gap-2 pt-2"><LocaleSwitcher current={locale} /><ThemeToggle /></div>
 
         </div>
 

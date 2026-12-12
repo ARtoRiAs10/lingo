@@ -102,3 +102,37 @@ body {
 :root{ --font-sans: 'Noto Sans','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Telugu','Noto Sans JP','Noto Sans KR','Noto Sans SC','Noto Sans Arabic', system-ui, sans-serif; }
 body{ font-family: var(--font-sans); }
 [dir="rtl"]{ text-align:right; }
+
+/* ===== Design tokens (Phase 1.5) — single source of truth, mapped in tailwind.config.ts ===== */
+@layer base {
+  :root {
+    --brand: 95 82% 32%; --brand-foreground: 0 0% 100%;
+    --success: 142 72% 29%; --success-foreground: 0 0% 100%;
+    --warning: 38 92% 45%; --warning-foreground: 0 0% 100%;
+    --danger: 346 77% 49%; --danger-foreground: 0 0% 100%;
+    --xp: 217 91% 45%; --xp-foreground: 0 0% 100%;
+    --gem: 190 95% 32%; --gem-foreground: 0 0% 100%;
+    --heart: 346 77% 49%; --heart-foreground: 0 0% 100%;
+    --streak: 24 95% 45%; --streak-foreground: 0 0% 100%;
+    --radius-sm: .5rem; --radius-md: .75rem; --radius-lg: 1rem; --radius-xl: 1.5rem;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / .06); --shadow-2: 0 4px 12px rgb(0 0 0 / .08);
+    --shadow-3: 0 12px 32px rgb(0 0 0 / .12); --shadow-4: 0 24px 48px rgb(0 0 0 / .16);
+    --shadow-5: 0 32px 64px rgb(0 0 0 / .20);
+    --ease-snappy: cubic-bezier(.2,.9,.25,1); --ease-soft: cubic-bezier(.4,0,.2,1);
+    font-size: clamp(15px, 0.9rem + 0.25vw, 17px);
+  }
+  .dark {
+    --brand: 95 70% 45%; --success: 142 65% 45%; --warning: 38 92% 55%; --danger: 346 85% 60%;
+    --xp: 217 91% 60%; --gem: 190 90% 50%; --heart: 346 85% 60%; --streak: 24 95% 58%;
+  }
+}
+@layer utilities {
+  .text-display { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .text-title { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.15; }
+  .animate-marquee { animation: marquee 40s linear infinite; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .progress-shine::after { content:""; position:absolute; inset:0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255/.45) 50%, transparent 70%); transform: translateX(-100%); animation: shine .6s var(--ease-soft) forwards; }
+  @keyframes shine { to { transform: translateX(100%); } }
+  .script-content { line-height: 1.9; overflow-wrap: anywhere; }
+}
+[dir="rtl"] .flip-rtl { transform: scaleX(-1); }

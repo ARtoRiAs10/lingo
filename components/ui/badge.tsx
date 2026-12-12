@@ -1,0 +1,4 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide", { variants: { variant: { default: "bg-brand text-white", success: "bg-success text-white", warning: "bg-warning text-white", danger: "bg-danger text-white", xp: "bg-xp text-white", gem: "bg-gem text-white", heart: "bg-heart text-white", streak: "bg-streak text-white", outline: "border-2 border-border text-foreground" } }, defaultVariants: { variant: "default" } });
+export function Badge({ className, variant, ...props }: React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>) { return <span className={cn(badgeVariants({variant}), className)} {...props} />; }

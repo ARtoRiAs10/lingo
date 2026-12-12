@@ -1,0 +1,14 @@
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Progress } from "../components/ui/progress";
+import { Skeleton } from "../components/ui/skeleton";
+import { Input } from "../components/ui/input";
+import { Select } from "../components/ui/select";
+import { EmptyState } from "../components/ui/empty-state";
+import { Mascot } from "../components/mascot";
+export default { title: "Primitives" };
+export const ButtonStory = () => (<div className="flex flex-wrap gap-2"><Button>Default</Button><Button variant="primary">Primary</Button><Button variant="secondary">Brand chunky</Button><Button variant="danger">Danger</Button><Button loading>Saving</Button><Button variant="ghost">Ghost</Button></div>);
+export const Badges = () => (<div className="flex gap-2"><Badge>Brand</Badge><Badge variant="xp">XP</Badge><Badge variant="gem">Gem</Badge><Badge variant="heart">Heart</Badge><Badge variant="streak">Streak</Badge></div>);
+export const Surfaces = () => (<Card className="max-w-sm shadow-3"><CardHeader><CardTitle>Card title</CardTitle></CardHeader><CardContent><Progress value={60} /><Skeleton className="mt-3 h-4 w-2/3" /><Input className="mt-3" placeholder="Input" aria-label="Example input" /><Select className="mt-3" aria-label="Example select"><option>Select me</option></Select></CardContent></Card>);
+export const States = () => (<div className="flex flex-col gap-4"><EmptyState title="Nothing here yet" description="Empty state primitive." /><div className="flex gap-3"><Mascot state="idle" /><Mascot state="happy" /><Mascot state="sad" /><Mascot state="celebrating" /></div></div>);

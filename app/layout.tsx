@@ -5,12 +5,14 @@ import { Toaster } from "@/components/ui/sonner";
 import { AnalyticsInit } from "@/components/analytics-init";
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { Noto_Sans } from "next/font/google";
+import { Noto_Sans, Sora } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
 import { cookies } from "next/headers";
 import { resolveLocale } from "@/lib/i18n";
 import "./globals.css";
 
 const notoSans = Noto_Sans({ subsets: ["latin"], variable: "--font-noto-sans", display: "swap" });
+const displayFont = Sora({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: ["600","700","800"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
@@ -31,13 +33,13 @@ export default function RootLayout({
   return (
     <ClerkProvider>
     <html lang={locale} dir={dir}>
-      <body className={`${notoSans.variable} antialiased`}>
-        <Toaster theme="light" richColors closeButton/>
+      <body className={`${notoSans.variable} ${displayFont.variable} font-sans antialiased`}>
+        <ThemeProvider><Toaster richColors closeButton/>
         <AnalyticsInit />
         <ExitModal />
         <HeartsModal />
         <PracticeModal />
-        {children}
+        {children}</ThemeProvider>
         <script dangerouslySetInnerHTML={{ __html: "if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}" }} />
       </body>
     </html>

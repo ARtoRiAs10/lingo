@@ -33,7 +33,7 @@ export const UserProgress = ({
             </Link>
 
             <Link href="/shop">
-                <Button variant="ghost" className="text-orange-500">
+                <Button variant="ghost" className="text-warning tabular-nums" aria-label="Points">
                     <Image 
                         src ="/points.svg" height={28} width={28} alt="points" className="mr-2"
                     />
@@ -42,7 +42,7 @@ export const UserProgress = ({
             </Link>
 
             <Link href="/shop">
-                <Button variant="ghost" className="text-rose-500">
+                <Button variant="ghost" className="text-heart tabular-nums" aria-label="Hearts">
                     <Image 
                         src ="/heart.svg" height={22} width={22} alt="Hearts" className="mr-2"
                     />
