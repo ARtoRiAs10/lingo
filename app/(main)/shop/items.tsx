@@ -121,28 +121,36 @@ export const Items = ({ hearts, points, hasActiveSubscription }: Props) => {
               </p>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button
-              onClick={onRefillHearts}
-              disabled={!canRefill}
-              aria-label={
-                heartsFull ? "Hearts are full" : `Refill hearts for ${POINTS_TO_REFILL} points`
-              }
-            >
-              {heartsFull ? "Hearts full" : `${POINTS_TO_REFILL} pts · Refill`}
-            </Button>
-            {!hasActiveSubscription && (
-              <RazorpayCheckoutButton
-                mode="order"
-                itemKey="hearts_refill"
-                label={`Buy · ${formatINR(SHOP_ITEMS.hearts_refill.amountPaise)}`}
-              />
-            )}
-          </div>
-          {!heartsFull && points < POINTS_TO_REFILL && (
-            <p className="mt-2 text-xs font-bold text-muted-foreground">
-              You need {POINTS_TO_REFILL - points} more XP to refill with points.
+          {hasActiveSubscription ? (
+            <p className="mt-4">
+              <Badge variant="success" className="px-3 py-1.5 text-sm normal-case">
+                Included with Pro — hearts never run out
+              </Badge>
             </p>
+          ) : (
+            <>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button
+                  onClick={onRefillHearts}
+                  disabled={!canRefill}
+                  aria-label={
+                    heartsFull ? "Hearts are full" : `Refill hearts for ${POINTS_TO_REFILL} points`
+                  }
+                >
+                  {heartsFull ? "Hearts full" : `${POINTS_TO_REFILL} pts · Refill`}
+                </Button>
+                <RazorpayCheckoutButton
+                  mode="order"
+                  itemKey="hearts_refill"
+                  label={`Buy · ${formatINR(SHOP_ITEMS.hearts_refill.amountPaise)}`}
+                />
+              </div>
+              {!heartsFull && points < POINTS_TO_REFILL && (
+                <p className="mt-2 text-xs font-bold text-muted-foreground">
+                  You need {POINTS_TO_REFILL - points} more XP to refill with points.
+                </p>
+              )}
+            </>
           )}
         </section>
 
