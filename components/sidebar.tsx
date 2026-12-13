@@ -27,7 +27,7 @@ export const Sidebar = async ({ className }: Props) => {
       <Link href="/learn">
         <div className="pt-8 pl-4 pb-7 flex items-center gap-x-3">
           <Image src="/logo.svg" height={40} width={40} alt="Mascot" />
-          <h1 className="text-2xl font-extrabold text-green-600 tracking-wide">Lingo</h1>
+          <h1 className="text-2xl font-extrabold text-brand tracking-wide">Lingo</h1>
         </div>
       </Link>
       <div className="flex flex-col gap-y-2 flex-1">

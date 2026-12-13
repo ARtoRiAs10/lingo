@@ -8,24 +8,12 @@ body,
   @apply h-full;
 }
 
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* NOTE: theme vars (--background, --foreground, …) are defined ONLY in the
+   @layer base :root/.dark blocks below (HSL triplets consumed as
+   hsl(var(--…))). Do not re-add unlayered :root hex vars here: unlayered
+   CSS beats layered CSS in the cascade, so e.g. --background:#fff would
+   shadow the theme value and make bg-background/text-foreground invalid
+   (hsl(#ffffff)) — breaking dark mode. Body base styles live in @layer base. */
 
 @layer utilities {
   .text-balance {
@@ -98,43 +86,122 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; } }
-:root{ --font-sans: 'Noto Sans','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Telugu','Noto Sans JP','Noto Sans KR','Noto Sans SC','Noto Sans Arabic', system-ui, sans-serif; }
-body{ font-family: var(--font-sans); }
-[dir="rtl"]{ text-align:right; }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root {
+  --font-sans:
+    "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu",
+    "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Arabic", system-ui, sans-serif;
+}
+body {
+  font-family: var(--font-sans);
+}
+[dir="rtl"] {
+  text-align: right;
+}
 
 /* ===== Design tokens (Phase 1.5) — single source of truth, mapped in tailwind.config.ts ===== */
 @layer base {
   :root {
-    --brand: 95 82% 26%; --brand-foreground: 0 0% 100%;
-    --success: 142 72% 29%; --success-foreground: 0 0% 100%;
-    --warning: 38 92% 36%; --warning-foreground: 0 0% 100%;
-    --danger: 346 77% 49%; --danger-foreground: 0 0% 100%;
-    --xp: 217 91% 45%; --xp-foreground: 0 0% 100%;
-    --gem: 190 95% 32%; --gem-foreground: 0 0% 100%;
-    --heart: 346 77% 49%; --heart-foreground: 0 0% 100%;
-    --streak: 24 95% 31%; --streak-foreground: 0 0% 100%;
-    --radius-sm: .5rem; --radius-md: .75rem; --radius-lg: 1rem; --radius-xl: 1.5rem;
-    --shadow-1: 0 1px 2px rgb(0 0 0 / .06); --shadow-2: 0 4px 12px rgb(0 0 0 / .08);
-    --shadow-3: 0 12px 32px rgb(0 0 0 / .12); --shadow-4: 0 24px 48px rgb(0 0 0 / .16);
-    --shadow-5: 0 32px 64px rgb(0 0 0 / .20);
-    --ease-snappy: cubic-bezier(.2,.9,.25,1); --ease-soft: cubic-bezier(.4,0,.2,1);
+    --brand: 95 82% 26%;
+    --brand-foreground: 0 0% 100%;
+    --success: 142 72% 29%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 36%;
+    --warning-foreground: 0 0% 100%;
+    --danger: 346 77% 49%;
+    --danger-foreground: 0 0% 100%;
+    --xp: 217 91% 45%;
+    --xp-foreground: 0 0% 100%;
+    --gem: 190 95% 32%;
+    --gem-foreground: 0 0% 100%;
+    --heart: 346 77% 49%;
+    --heart-foreground: 0 0% 100%;
+    --streak: 24 95% 31%;
+    --streak-foreground: 0 0% 100%;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06);
+    --shadow-2: 0 4px 12px rgb(0 0 0 / 0.08);
+    --shadow-3: 0 12px 32px rgb(0 0 0 / 0.12);
+    --shadow-4: 0 24px 48px rgb(0 0 0 / 0.16);
+    --shadow-5: 0 32px 64px rgb(0 0 0 / 0.2);
+    --ease-snappy: cubic-bezier(0.2, 0.9, 0.25, 1);
+    --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
     font-size: clamp(15px, 0.9rem + 0.25vw, 17px);
   }
   .dark {
-    --brand: 95 70% 34%; --success: 142 65% 45%; --warning: 38 92% 42%; --danger: 346 85% 60%;
-    --xp: 217 91% 60%; --gem: 190 90% 50%; --heart: 346 85% 60%; --streak: 24 95% 40%;
+    --brand: 95 70% 34%;
+    --success: 142 65% 45%;
+    --warning: 38 92% 42%;
+    --danger: 346 85% 60%;
+    --xp: 217 91% 60%;
+    --gem: 190 90% 50%;
+    --heart: 346 85% 60%;
+    --streak: 24 95% 40%;
   }
 }
 @layer utilities {
-  .text-display { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.02em; }
-  .text-title { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.15; }
-  .animate-marquee { animation: marquee 40s linear infinite; }
-  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .progress-shine::after { content:""; position:absolute; inset:0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255/.45) 50%, transparent 70%); transform: translateX(-100%); animation: shine .6s var(--ease-soft) forwards; }
-  @keyframes shine { to { transform: translateX(100%); } }
-  .script-content { line-height: 1.9; overflow-wrap: anywhere; }
+  .text-display {
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .text-title {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.15;
+  }
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .progress-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255/0.45) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: shine 0.6s var(--ease-soft) forwards;
+  }
+  @keyframes shine {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  .script-content {
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+  }
 }
-[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
 
-@layer base { :focus-visible { outline: 2px solid hsl(var(--brand)); outline-offset: 2px; } }
+@layer base {
+  :focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+}
