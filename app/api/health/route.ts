@@ -10,7 +10,9 @@ function databaseName(): string {
 }
 
 /** Public health probe: verifies the connected database matches the current schema.
- *  `databaseName` tells you which DB Vercel is pointing at (not a secret). */
+ *  `databaseName` tells you which DB this deployment is pointing at (not a secret).
+ *  A schema mismatch here surfaces in browsers as the opaque Next.js digest error
+ *  ("An error occurred in the Server Components render") on every DB-backed page. */
 export async function GET() {
   const name = databaseName();
   try {
@@ -29,7 +31,7 @@ export async function GET() {
         ok: false,
         databaseName: name,
         error:
-          "database-schema-mismatch: DATABASE_URL does not point at the migrated lingo_prod database (check Vercel env vars, then redeploy)",
+          "database-schema-mismatch: DATABASE_URL database is not migrated+seeded with the current schema. Local .env uses lingo_prod; the Vercel/Neon integration sets neondb on the same endpoint — BOTH must stay migrated+seeded (see README: Deployment databases)",
       },
       { status: 503 },
     );

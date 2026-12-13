@@ -1,6 +1,17 @@
 # Changelog
 
+## Unreleased — production database repair (digest-error fix)
+
+- Root cause of “An error occurred in the Server Components render” in production: Vercel's
+  `DATABASE_URL` (Neon integration) points at `neondb`, which still held the pre-hardening
+  tutorial schema, while local `.env` uses `lingo_prod`. Migrated + seeded `neondb` to the
+  current schema; the old tutorial schema is preserved under `neondb.old_tutorial`. Both DBs
+  must now be migrated+seeded together (see README “Deployment databases”).
+- `/api/health` error text updated to describe the two-database setup instead of naming only `lingo_prod`.
+- Owner's tutorial progress row carried into the new `user_progress` (Spanish, 160 pts preserved).
+
 ## Phase 1.5 — UI/UX overhaul & content depth
+
 - All 27 courses expanded 8→20 units (foundation→elementary→intermediate→advanced→fluency:
   storytelling, hypotheticals, formal register, debate/idioms), 800 challenges/course, phrase-level
   advanced units, new `units.level` migration. Still Beta/draft pending native-speaker review.
@@ -16,6 +27,7 @@
   First Load 124→165 kB (budget overage recorded in docs/UI_CHANGELOG.md).
 
 ## Phases 0–4 (production hardening)
+
 - **Phase 0 (audit):** AUDIT.md with OWASP Top-10 + ASVS checklist; `.env`
   untracked, `.gitignore` fixed, `.env.example` added; secret-rotation and
   `git filter-repo` instructions (history still contains old secrets).
@@ -39,6 +51,6 @@
 - **Phase 4 (features):** timezone-aware streaks + freeze/repair + reminders;
   onboarding placement/goal/avatar; SM-2 practice queue; weekly leagues +
   Vercel Cron resets; quests with gem rewards; achievements; friends/follows
-  + share OG cards; hearts regeneration (1/4h); referrals (7 Pro days);
-  admin analytics/review queue/user search; Resend email; PostHog analytics;
-  account export/deletion; privacy/terms/refund pages.
+  - share OG cards; hearts regeneration (1/4h); referrals (7 Pro days);
+    admin analytics/review queue/user search; Resend email; PostHog analytics;
+    account export/deletion; privacy/terms/refund pages.
