@@ -11,6 +11,16 @@ vi.mock("@/lib/admin", () => ({ getIsAdmin: h.getIsAdmin }));
 vi.mock("@clerk/nextjs/server", () => ({ auth: vi.fn(async () => ({ userId: h.authUserId })) }));
 vi.mock("@/db/drizzle", () => ({
   default: {
+    select: vi.fn(() => ({
+      from: vi.fn(() => {
+        const rows = Promise.resolve([{ value: 1 }]);
+        return {
+          where: vi.fn(() => rows),
+          then: (res: (v: { value: number }[]) => unknown, rej?: (e: unknown) => unknown) =>
+            rows.then(res, rej),
+        };
+      }),
+    })),
     query: {
       courses: { findMany: h.coursesFindMany },
       challenges: { findFirst: h.challengeFindFirst },
@@ -42,15 +52,19 @@ describe("admin API gate (regression: unawaited getIsAdmin audit S1)", () => {
   beforeEach(() => {
     h.getIsAdmin.mockReset();
   });
+  const fakeReq = { nextUrl: { searchParams: new URLSearchParams() } } as unknown as Parameters<
+    typeof adminCoursesGET
+  >[0];
   it("returns 401 when the server-side admin check fails", async () => {
     h.getIsAdmin.mockResolvedValue(false);
-    const res = await adminCoursesGET();
+    const res = await adminCoursesGET(fakeReq);
     expect(res.status).toBe(401);
   });
   it("returns data when the server-side admin check passes", async () => {
     h.getIsAdmin.mockResolvedValue(true);
-    const res = await adminCoursesGET();
+    const res = await adminCoursesGET(fakeReq);
     expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Range")).toBe("courses 0-0/1");
     await expect(res.json()).resolves.toEqual([{ id: 1, title: "Spanish" }]);
   });
 });
