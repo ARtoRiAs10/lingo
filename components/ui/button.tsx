@@ -11,21 +11,21 @@ const buttonVariants = cva(
     variants: {
       variant: {
         locked:
-          "bg-neutral-200 text-primary-foreground hover:bg-neutral-200/90 border-neutral-400 border-b-4 active:border-b-0",
+          "bg-muted text-muted-foreground hover:bg-muted/80 border-border border-b-4 active:border-b-0",
         default:
-          "bg-white text-black border-slate-200 border-2 border-b-4 active:border-b-2 hover:bg-slate-100 text-foreground/70",
+          "bg-card border-border border-2 border-b-4 active:border-b-2 hover:bg-accent text-foreground/70",
         primary:
           "bg-xp text-white hover:bg-xp/90 border-xp border-b-4 active:border-b-0 active:translate-y-0.5",
-        primaryOutline: "bg-white text-xp hover:bg-slate-100",
+        primaryOutline: "bg-card text-xp hover:bg-accent",
         secondary:
           "bg-brand text-white hover:bg-brand/90 border-brand border-b-4 active:border-b-0 active:translate-y-0.5",
-        secondaryOutline: "bg-white text-brand hover:bg-slate-100",
+        secondaryOutline: "bg-card text-brand hover:bg-accent",
         danger:
           "bg-danger text-white hover:bg-danger/90 border-danger border-b-4 active:border-b-0 active:translate-y-0.5",
-        dangerOutline: "bg-white text-danger hover:bg-slate-100",
+        dangerOutline: "bg-card text-danger hover:bg-accent",
         super:
-          "bg-indigo-500 text-primary-foreground hover:bg-indigo-400/90 border-indigo-600 border-b-4 active:border-b-0",
-        superOutline: "bg-white text-xp hover:bg-slate-100",
+          "bg-gem text-white hover:bg-gem/90 border-gem border-b-4 active:border-b-0 active:translate-y-0.5",
+        superOutline: "bg-card text-xp hover:bg-accent",
         ghost: "bg-transparent text-foreground/70 border-transparent border-0 hover:bg-accent",
         sidebar:
           "bg-transparent text-foreground/70 border-2 border-transparent hover:bg-accent transition-none",

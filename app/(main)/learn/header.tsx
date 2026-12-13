@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, ChevronsUpDown, Languages } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { courseFlagSrc } from "@/lib/flags";
 
 type Props = {
   title: string;
+  code?: string | null;
   imageSrc?: string | null;
   nativeName?: string | null;
   difficulty?: string | null;
@@ -18,7 +20,8 @@ type Props = {
  * Theme-aware (bg-background + blur instead of plain white) and docks below
  * the fixed mobile header on small screens (top-[50px]).
  */
-export const Header = ({ title, imageSrc, nativeName, difficulty, isBeta }: Props) => {
+export const Header = ({ title, code, imageSrc, nativeName, difficulty, isBeta }: Props) => {
+  const flagSrc = courseFlagSrc(code, imageSrc);
   const subtitle = [nativeName, difficulty].filter(Boolean).join(" · ");
   return (
     <header className="sticky top-[50px] z-header mb-5 border-b-2 border-border bg-background pb-3 pt-3 lg:top-0 lg:-mt-[28px] lg:pt-[28px]">
@@ -43,10 +46,10 @@ export const Header = ({ title, imageSrc, nativeName, difficulty, isBeta }: Prop
             aria-label={`${title} — change course`}
             className="group flex min-w-0 items-center gap-3"
           >
-            {imageSrc && (
+            {flagSrc && (
               <span className="relative hidden h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-border bg-card shadow-1 sm:flex">
                 <Image
-                  src={imageSrc}
+                  src={flagSrc}
                   alt=""
                   width={56}
                   height={44}

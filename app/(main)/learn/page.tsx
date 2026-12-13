@@ -48,7 +48,7 @@ const LearnPage = async () => {
       {needsPayment && (
         <div
           role="alert"
-          className="mb-4 w-full rounded-xl border-2 border-rose-300 bg-rose-50 p-4 text-rose-700"
+          className="mb-4 w-full rounded-xl border-2 border-danger/50 bg-danger/10 p-4 text-danger"
         >
           Payment issue: your Pro subscription is {subStatus}. Please update your payment method in{" "}
           <a className="underline" href="/billing">
@@ -80,6 +80,7 @@ const LearnPage = async () => {
 
       <FeedWrapper>
         <Header
+          code={userProgress.activeCourse.code}
           title={userProgress.activeCourse.title}
           imageSrc={userProgress.activeCourse.imageSrc}
           nativeName={userProgress.activeCourse.nativeName}

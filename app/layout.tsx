@@ -56,7 +56,7 @@ export default function RootLayout({
   const dir = (locale as string) === "ur" ? "rtl" : "ltr";
   return (
     <ClerkProvider>
-      <html lang={locale} dir={dir}>
+      <html lang={locale} dir={dir} suppressHydrationWarning>
         <body className={`${notoSans.variable} ${displayFont.variable} font-sans antialiased`}>
           <ThemeProvider>
             <MotionProvider>

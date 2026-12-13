@@ -20,7 +20,7 @@ export const Header = () => {
   const { userId } = useAuth(); // Changed from auth() to useAuth() hook for client components
 
   return (
-    <header className="h-20 w-full border-b-2 border-slate-200 px-4">
+    <header className="h-20 w-full border-b-2 border-border px-4">
       <div className="mx-auto flex h-full items-center justify-between lg:max-w-screen-lg">
         <Link href="/" className="flex items-center gap-x-3 pb-7 pl-4 pt-8">
           <Image src="/logo.svg" alt="Mascot" height={40} width={40} />

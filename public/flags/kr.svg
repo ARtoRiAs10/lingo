@@ -1,0 +1,20 @@
+<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_kr)">
+<rect width="32" height="24" fill="#FFFFFF"/>
+<circle cx="16" cy="12" r="5" fill="#0047A0"/>
+<path d="M11 12 A5 5 0 0 1 21 12 Z" fill="#CD2E3A"/>
+<circle cx="18.5" cy="12" r="1.67" fill="#0047A0"/>
+<circle cx="13.5" cy="12" r="1.67" fill="#CD2E3A"/>
+<g fill="#000000">
+  <!-- geon (top-left): three solid bars -->
+  <rect x="2.5" y="2" width="5" height="1.1"/><rect x="2.5" y="3.6" width="5" height="1.1"/><rect x="2.5" y="5.2" width="5" height="1.1"/>
+  <!-- gam (bottom-right): broken middle -->
+  <rect x="24.5" y="18.7" width="5" height="1.1"/><rect x="24.5" y="20.3" width="2" height="1.1"/><rect x="27.5" y="20.3" width="2" height="1.1"/><rect x="24.5" y="21.9" width="5" height="1.1"/>
+  <!-- ri (bottom-left): broken top -->
+  <rect x="2.5" y="18.7" width="2" height="1.1"/><rect x="5.5" y="18.7" width="2" height="1.1"/><rect x="2.5" y="20.3" width="5" height="1.1"/><rect x="2.5" y="21.9" width="5" height="1.1"/>
+  <!-- gon (top-right): broken bottom -->
+  <rect x="24.5" y="2" width="5" height="1.1"/><rect x="24.5" y="3.6" width="5" height="1.1"/><rect x="24.5" y="5.2" width="2" height="1.1"/><rect x="27.5" y="5.2" width="2" height="1.1"/>
+</g>
+</g>
+<defs><clipPath id="clip0_kr"><rect width="32" height="24" fill="white"/></clipPath></defs>
+</svg>

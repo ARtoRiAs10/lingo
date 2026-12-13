@@ -48,25 +48,34 @@ export const Card = ({
 
   return (
     <m.div
-      whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={MOTION.spring.snappy}
-      animate={selected && status === "wrong" ? { x: [0,-10,10,-8,8,0], scale: 1 } : selected && status === "correct" ? { scale: [1, 1.06, 1] } : { scale: 1, x: 0 }}
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.97 }}
+      transition={MOTION.spring.snappy}
+      animate={
+        selected && status === "wrong"
+          ? { x: [0, -10, 10, -8, 8, 0], scale: 1 }
+          : selected && status === "correct"
+            ? { scale: [1, 1.06, 1] }
+            : { scale: 1, x: 0 }
+      }
       role="button"
       tabIndex={disabled ? -1 : 0}
       aria-pressed={selected}
       aria-disabled={disabled}
-      onKeyDown={(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); handleClick(); } }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
       onClick={handleClick}
       className={cn(
-        "h-full cursor-pointer rounded-xl border-2 border-b-4 p-4 hover:bg-black/5 active:border-b-2 lg:p-6",
-        selected && "border-sky-300 bg-sky-100 hover:bg-sky-100",
-        selected &&
-          status === "correct" &&
-          "border-green-300 bg-green-100 hover:bg-green-100",
-        selected &&
-          status === "wrong" &&
-          "border-rose-300 bg-rose-100 hover:bg-rose-100",
-        disabled && "pointer-events-none hover:bg-white",
-        type === "ASSIST" && "w-full lg:p-3"
+        "h-full cursor-pointer rounded-xl border-2 border-b-4 p-4 hover:bg-accent active:border-b-2 lg:p-6",
+        selected && "border-xp/60 bg-xp/15 hover:bg-xp/15",
+        selected && status === "correct" && "border-success/60 bg-success/15 hover:bg-success/15",
+        selected && status === "wrong" && "border-danger/60 bg-danger/15 hover:bg-danger/15",
+        disabled && "pointer-events-none",
+        type === "ASSIST" && "w-full lg:p-3",
       )}
     >
       {audio}
@@ -77,18 +86,15 @@ export const Card = ({
       )}
 
       <div
-        className={cn(
-          "flex items-center justify-between",
-          type === "ASSIST" && "flex-row-reverse"
-        )}
+        className={cn("flex items-center justify-between", type === "ASSIST" && "flex-row-reverse")}
       >
         {type === "ASSIST" && <div aria-hidden />}
         <p
           className={cn(
-            "script-content text-sm text-neutral-600 lg:text-base",
-            selected && "text-sky-500",
-            selected && status === "correct" && "text-green-500",
-            selected && status === "wrong" && "text-rose-500"
+            "script-content text-sm text-muted-foreground lg:text-base",
+            selected && "text-xp",
+            selected && status === "correct" && "text-success",
+            selected && status === "wrong" && "text-danger",
           )}
         >
           {text}
@@ -96,12 +102,10 @@ export const Card = ({
 
         <div
           className={cn(
-            "flex h-[20px] w-[20px] items-center justify-center rounded-lg border-2 text-xs font-semibold text-neutral-400 lg:h-[30px] lg:w-[30px] lg:text-[15px]",
-            selected && "border-sky-300 text-sky-500",
-            selected &&
-              status === "correct" &&
-              "border-green-500 text-green-500",
-            selected && status === "wrong" && "border-rose-500 text-rose-500"
+            "flex h-[20px] w-[20px] items-center justify-center rounded-lg border-2 text-xs font-semibold text-muted-foreground lg:h-[30px] lg:w-[30px] lg:text-[15px]",
+            selected && "border-xp text-xp",
+            selected && status === "correct" && "border-success text-success",
+            selected && status === "wrong" && "border-danger text-danger",
           )}
         >
           {shortcut}
