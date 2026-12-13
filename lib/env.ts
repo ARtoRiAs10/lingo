@@ -5,7 +5,7 @@ import { z } from "zod";
  *  so CI can typecheck/build with dummy env — runtime server code re-validates
  *  via getEnv() on first use (see validateEnvForRuntime). Set
  *  REQUIRE_ENV_AT_BUILD=1 in a deploy gate to make the build itself fail. */
-const boolFromString = z.enum(["1","true","false","0"]).optional();
+const boolFromString = z.enum(["1", "true", "false", "0"]).optional();
 
 export const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
@@ -13,6 +13,7 @@ export const serverEnvSchema = z.object({
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   CLERK_ADMIN_IDS: z.string().optional(),
+  CLERK_ADMIN_EMAILS: z.string().optional(),
   // Razorpay (Phase 2) — optional until keys are provisioned, validated when present
   RAZORPAY_KEY_ID: z.string().min(1).optional(),
   NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().min(1).optional(),
@@ -29,7 +30,7 @@ export const serverEnvSchema = z.object({
   RESEND_FROM_EMAIL: z.string().email().optional(),
   POSTHOG_API_KEY: z.string().min(1).optional(),
   CRON_SECRET: z.string().min(1).optional(),
-  NODE_ENV: z.enum(["development","test","production"]).default("development"),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   REQUIRE_ENV_AT_BUILD: boolFromString,
 });
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -39,14 +40,14 @@ export function getEnv(): ServerEnv {
   if (cached) return cached;
   const inBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
   const strict = process.env.REQUIRE_ENV_AT_BUILD === "1";
-  const raw: Record<string,string|undefined> = { ...process.env };
+  const raw: Record<string, string | undefined> = { ...process.env };
   if (inBuildPhase && !strict) {
     raw.DATABASE_URL ??= "postgresql://placeholder:placeholder@localhost:5432/lingo";
     raw.CLERK_SECRET_KEY ??= "placeholder";
   }
   const parsed = serverEnvSchema.safeParse(raw);
   if (!parsed.success) {
-    const issues = parsed.error.issues.map(i=>`${i.path.join(".")}: ${i.message}`).join("; ");
+    const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid environment variables: ${issues}`);
   }
   cached = parsed.data;
