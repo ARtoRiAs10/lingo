@@ -12,7 +12,7 @@ import {
   Receipt,
 } from "lucide-react";
 import db from "@/db/drizzle";
-import { invoices, payments, subscriptions } from "@/db/schema";
+import { invoices, payments, subscriptions, userProgress } from "@/db/schema";
 import { PLANS, formatINR } from "@/config/plans";
 import { BillingActions } from "@/components/billing-actions";
 import { RazorpayCheckoutButton } from "@/components/razorpay-checkout";
@@ -58,8 +58,22 @@ export default async function BillingPage() {
     limit: 50,
   });
 
-  const planName = sub ? (PLANS[sub.planKey as keyof typeof PLANS]?.name ?? sub.planKey) : "Free";
-  const statusVariant = STATUS_VARIANTS[(sub?.status || "").toLowerCase()] ?? "outline";
+  // Granted Pro (owner/referral proUntil with no Razorpay row) must display
+  // as Pro too — entitlements already treat it as active everywhere else.
+  const prog = await db.query.userProgress.findFirst({
+    where: eq(userProgress.userId, userId),
+    columns: { proUntil: true },
+  });
+  const proByGrant = !sub && !!prog?.proUntil && prog.proUntil.getTime() > Date.now();
+  const hasPro = !!sub || proByGrant;
+  const periodEnd = sub?.currentPeriodEnd ?? (proByGrant ? prog!.proUntil : null);
+  const planName = sub
+    ? (PLANS[sub.planKey as keyof typeof PLANS]?.name ?? sub.planKey)
+    : proByGrant
+      ? "Lingo Pro"
+      : "Free";
+  const statusVariant =
+    STATUS_VARIANTS[(sub?.status || (proByGrant ? "active" : "") || "").toLowerCase()] ?? "outline";
   const isProblem = sub?.status === "halted" || sub?.status === "pending";
   const yearlyPerMonth = Math.round(PLANS.pro_yearly.amountPaise / 12 / 100);
 
@@ -79,18 +93,18 @@ export default async function BillingPage() {
         <div
           className={cn(
             "flex flex-wrap items-center gap-4 p-5",
-            sub ? "bg-gradient-to-br from-gem/15 via-card to-xp/10" : "",
+            hasPro ? "bg-gradient-to-br from-gem/15 via-card to-xp/10" : "",
           )}
         >
           <span
             className={cn(
               "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2",
-              sub
+              hasPro
                 ? "border-gem/40 bg-gem text-white shadow-1"
                 : "border-border bg-muted text-muted-foreground",
             )}
           >
-            {sub ? (
+            {hasPro ? (
               <Crown className="h-7 w-7" aria-hidden />
             ) : (
               <CreditCard className="h-7 w-7" aria-hidden />
@@ -99,22 +113,20 @@ export default async function BillingPage() {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-display text-2xl font-bold text-foreground">
-                {sub ? planName : "Free plan"}
+                {hasPro ? planName : "Free plan"}
               </h2>
-              {sub && (
+              {hasPro && (
                 <Badge variant={statusVariant} className="capitalize">
-                  {sub.status}
+                  {sub?.status ?? "Active"}
                 </Badge>
               )}
             </div>
-            {sub?.currentPeriodEnd ? (
+            {periodEnd ? (
               <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                 <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-                {sub.cancelAtPeriodEnd ? "Access until" : "Current period ends"}{" "}
+                {sub?.cancelAtPeriodEnd ? "Access until" : "Current period ends"}{" "}
                 <strong className="text-foreground">
-                  {new Intl.DateTimeFormat("en-IN", { dateStyle: "long" }).format(
-                    sub.currentPeriodEnd,
-                  )}
+                  {new Intl.DateTimeFormat("en-IN", { dateStyle: "long" }).format(periodEnd)}
                 </strong>
               </p>
             ) : (
@@ -155,7 +167,7 @@ export default async function BillingPage() {
 
           <BillingActions hasSubscription={!!sub} cancelAtPeriodEnd={!!sub?.cancelAtPeriodEnd} />
 
-          {!sub && (
+          {!sub && !proByGrant && (
             <div className="grid gap-3 pt-1 sm:grid-cols-2">
               <div className="rounded-xl border-2 border-border bg-background p-4">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
