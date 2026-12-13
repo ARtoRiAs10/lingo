@@ -37,12 +37,10 @@ export const metadata: Metadata = {
     title: "Lingo",
     description: "Learn languages with bite-size lessons.",
   },
+  // /favicon.ico itself is served by the app/favicon.ico file convention
+  // (Next auto-emits its <link>); declaring it again here only duplicated tags.
   icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
-    ],
-    shortcut: "/favicon.ico",
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     apple: "/apple-touch-icon.png",
   },
 };

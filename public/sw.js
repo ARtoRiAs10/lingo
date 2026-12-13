@@ -1,4 +1,4 @@
-const CACHE = 'lingo-v2';
+const CACHE = 'lingo-v3'; // bumped: invalidate favicon/asset cache from broken-icon era
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
